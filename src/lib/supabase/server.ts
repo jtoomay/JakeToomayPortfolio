@@ -6,8 +6,10 @@ import type { Database } from "./database.types";
 
 /** Per-request client that acts as the signed-in user (admin pages and actions). */
 export async function createClient() {
-  const { url, key } = requireSupabaseConfig();
+  // Read cookies first: it marks the route as request-time, so a build without
+  // Supabase env vars (CI, first deploy) never tries to prerender admin pages.
   const cookieStore = await cookies();
+  const { url, key } = requireSupabaseConfig();
 
   return createServerClient<Database>(url, key, {
     cookies: {
