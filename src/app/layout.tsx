@@ -1,44 +1,56 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader, Public_Sans } from "next/font/google";
-import { Nav } from "@/components/nav";
-import { Footer } from "@/components/footer";
+import { Archivo, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { ThemeProvider } from "@/components/theme-provider";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin"],
+  axes: ["wdth"],
+  display: "swap",
+});
+
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
   subsets: ["latin"],
   display: "swap",
 });
 
-const publicSans = Public_Sans({
-  variable: "--font-public-sans",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
   display: "swap",
 });
+
+const defaultTitle = `${site.name} — ${site.tagline}`;
 
 export const viewport: Viewport = {
-  colorScheme: "dark",
-  themeColor: "#12090d",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbf7f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0709" },
+  ],
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — Custom software development`,
+    default: defaultTitle,
     template: `%s — ${site.name}`,
   },
   description: site.description,
+  applicationName: site.name,
   openGraph: {
-    title: `${site.name} — Custom software development`,
+    title: defaultTitle,
     description: site.description,
     url: site.url,
     siteName: site.name,
+    locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: `${site.name} — Custom software development`,
+    title: defaultTitle,
     description: site.description,
   },
 };
@@ -47,20 +59,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${publicSans.variable} h-full scroll-smooth antialiased`}
+      suppressHydrationWarning
+      data-scroll-behavior="smooth"
+      className={`${archivo.variable} ${instrumentSans.variable} ${jetbrainsMono.variable} scroll-smooth`}
     >
-      <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
+      <body className="flex min-h-dvh flex-col bg-bg font-sans text-text antialiased">
         <a
           href="#content"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-20 focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:text-foreground focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-link"
+          className="fixed top-3 left-3 z-[100] -translate-y-24 rounded-md bg-brand px-4 py-3 text-sm font-semibold text-brand-foreground transition-transform focus:translate-y-0"
         >
           Skip to content
         </a>
-        <Nav />
-        <main id="content" className="flex flex-1 scroll-mt-28 flex-col">
-          {children}
-        </main>
-        <Footer />
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

@@ -1,33 +1,442 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* ---------- Design tokens ("Signal Arcade") ---------- */
+
 :root {
-  --background: #12090d;
-  --surface: #1c1216;
-  --foreground: #f7f2f4;
-  --muted: #b7a3a9;
-  --border: #3a2a31;
+  color-scheme: light;
+  --bg: #fbf7f5;
+  --surface: #ffffff;
+  --surface-2: #f3ecea;
+  --border: #e6dad8;
+  --text: #1a0f13;
+  --muted: #5e4e54;
+  --brand: #880830;
+  --brand-hover: #a50e3c;
   --accent: #880830;
-  --accent-foreground: #ffffff;
-  --link: #f0c9d2;
+  --glow: #e0335f;
+  --arcade: #b86e00;
+
+  --aurora-opacity: 0.15;
+  --grid-line: rgb(136 8 48 / 0.08);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0709;
+  --surface: #151013;
+  --surface-2: #1e161a;
+  --border: #2e2227;
+  --text: #f5eef0;
+  --muted: #b5a6ac;
+  --brand: #880830;
+  --brand-hover: #a50e3c;
+  --accent: #f04a72;
+  --glow: #ff4d6d;
+  --arcade: #ffb547;
+
+  --aurora-opacity: 0.35;
+  /* Brand at 8% disappears on near-black, so the dark grid uses the brand-hover hue. */
+  --grid-line: rgb(165 14 60 / 0.2);
 }
 
 @theme inline {
-  --color-background: var(--background);
+  --color-bg: var(--bg);
   --color-surface: var(--surface);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
+  --color-surface-2: var(--surface-2);
   --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-foreground: #fff;
   --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-link: var(--link);
-  --font-display: var(--font-newsreader);
-  --font-sans: var(--font-public-sans);
+  --color-glow: var(--glow);
+  --color-arcade: var(--arcade);
+
+  --font-display: var(--font-archivo);
+  --font-sans: var(--font-instrument-sans);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+/* ---------- Base ---------- */
+
+@layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--brand);
+    color: #fff;
+  }
+
+  /* Archivo's width axis gives the display face its wide, arcade-banner stance. */
+  .font-display {
+    font-variation-settings: "wdth" 116;
+  }
+
+  /* Lock the page behind the open mobile drawer. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
 }
+
+/* ---------- Utilities (8° slant motif) ---------- */
+
+/* Slanted shine that sweeps across a button on hover. */
+@utility shine {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -2px auto -2px 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+    transform: translateX(-160%) skewX(-8deg);
+    pointer-events: none;
+  }
+
+  &:hover::after {
+    transform: translateX(330%) skewX(-8deg);
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+/* A row of slanted ticks: the "////" accent beside section labels. */
+@utility ticks {
+  background-image: repeating-linear-gradient(90deg, var(--brand) 0 3px, transparent 3px 8px);
+  transform: skewX(-8deg);
+}
+
+/* Slanted grid texture; line color comes from `color`. */
+@utility bg-signal {
+  background-image:
+    repeating-linear-gradient(98deg, currentColor 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(180deg, currentColor 0 1px, transparent 1px 32px);
+}
+
+/* Outlined numerals for the process steps. */
+@utility outlined-numeral {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--accent);
+}
+
+/* Blinking block caret after typed section labels. */
+@utility type-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 0.15em;
+  vertical-align: -0.15em;
+  background-color: currentColor;
+  animation: caret-blink 1.1s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Hero "Signal Grid" background ---------- */
+
+.signal-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.signal-grid[data-paused] * {
+  animation-play-state: paused !important;
+}
+
+/* Layer 1: drifting aurora blobs */
+.sg-aurora {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle at center, var(--blob) 0%, transparent 65%);
+  opacity: var(--aurora-opacity);
+  filter: blur(36px);
+  will-change: transform;
+  animation: sg-drift var(--dur) ease-in-out infinite alternate;
+}
+
+.sg-aurora:nth-child(1) {
+  --blob: var(--brand);
+  --dur: 38s;
+  --dx: -14vw;
+  --dy: 10vh;
+  top: -35%;
+  right: -30%;
+  width: 90vmax;
+  height: 90vmax;
+}
+
+.sg-aurora:nth-child(2) {
+  --blob: var(--glow);
+  --dur: 31s;
+  --dx: 12vw;
+  --dy: -8vh;
+  top: 25%;
+  left: -35%;
+  width: 60vmax;
+  height: 60vmax;
+}
+
+.sg-aurora:nth-child(3) {
+  --blob: var(--brand-hover);
+  --dur: 44s;
+  --dx: -8vw;
+  --dy: -12vh;
+  bottom: -40%;
+  right: 5%;
+  width: 55vmax;
+  height: 55vmax;
+}
+
+@keyframes sg-drift {
+  to {
+    transform: translate3d(var(--dx), var(--dy), 0) scale(1.15);
+  }
+}
+
+/* Layer 2: perspective floor grid, slanted 8°, fading away from the headline */
+.sg-grid {
+  position: absolute;
+  inset: 0;
+  mask-image: radial-gradient(ellipse 90% 60% at 50% 100%, #000 15%, transparent 75%);
+}
+
+.sg-plane {
+  --cell: 48px;
+  position: absolute;
+  top: 0;
+  bottom: -10%;
+  left: -50%;
+  right: -50%;
+  container-type: size;
+  transform-origin: 50% 100%;
+  transform: perspective(700px) rotateX(52deg) skewX(-8deg);
+  background-image:
+    repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px var(--cell)),
+    repeating-linear-gradient(180deg, var(--grid-line) 0 1px, transparent 1px var(--cell));
+}
+
+/* Layer 3: glowing packets riding the grid lines */
+.sg-packet {
+  --tone: var(--glow);
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 9999px;
+  opacity: 0;
+  box-shadow: 0 0 10px var(--tone);
+  animation: var(--dur) linear var(--delay) infinite;
+}
+
+.sg-packet[data-tone="arcade"] {
+  --tone: var(--arcade);
+}
+
+/* Snap each packet onto a grid line. */
+.sg-packet[data-axis="x"] {
+  top: round(nearest, calc(var(--at) * 100cqh), var(--cell));
+  width: 110px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--tone));
+  animation-name: sg-run-x;
+}
+
+.sg-packet[data-axis="y"] {
+  left: round(nearest, calc(var(--at) * 100cqw), var(--cell));
+  width: 2px;
+  height: 110px;
+  background: linear-gradient(180deg, transparent, var(--tone));
+  animation-name: sg-run-y;
+}
+
+/* Each packet crosses in the first 40% of its cycle, then rests. */
+@keyframes sg-run-x {
+  0% {
+    transform: translateX(-120px);
+    opacity: 0;
+  }
+  4%,
+  36% {
+    opacity: 1;
+  }
+  40%,
+  100% {
+    transform: translateX(100cqw);
+    opacity: 0;
+  }
+}
+
+@keyframes sg-run-y {
+  0% {
+    transform: translateY(-120px);
+    opacity: 0;
+  }
+  4%,
+  36% {
+    opacity: 1;
+  }
+  40%,
+  100% {
+    transform: translateY(100cqh);
+    opacity: 0;
+  }
+}
+
+/* Layer 4: cursor spotlight (fine pointers only) */
+.sg-spot {
+  display: none;
+  position: absolute;
+  top: -280px;
+  left: -280px;
+  width: 560px;
+  height: 560px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--glow) 18%, transparent), transparent 65%);
+  opacity: 0;
+  transform: translate3d(var(--mx, 50vw), var(--my, 40vh), 0);
+  transition: opacity 0.4s ease;
+}
+
+.signal-grid[data-pointer] .sg-spot {
+  opacity: 1;
+}
+
+/* Layer 5: scrim keeping the copy readable (vertical on phones) */
+.sg-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg) 60%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 25%, transparent) 55%,
+    var(--bg) 100%
+  );
+}
+
+@media (max-width: 767px) {
+  .sg-packet:nth-of-type(n + 5) {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .sg-aurora {
+    filter: blur(80px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .sg-grid {
+    mask-image: radial-gradient(ellipse 60% 75% at 80% 70%, #000 15%, transparent 75%);
+  }
+
+  .sg-scrim {
+    background:
+      linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 80%, transparent) 32%, transparent 64%),
+      linear-gradient(180deg, transparent 78%, var(--bg) 100%);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sg-spot {
+    display: block;
+  }
+}
+
+/* ---------- Mobile nav drawer (native <dialog>) ---------- */
+
+.drawer {
+  margin: 0 0 0 auto;
+  width: min(22rem, calc(100vw - 3rem));
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  translate: 100% 0;
+  transition:
+    translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    overlay 0.35s allow-discrete,
+    display 0.35s allow-discrete;
+}
+
+.drawer[open] {
+  translate: 0 0;
+}
+
+.drawer::backdrop {
+  background-color: rgb(11 7 9 / 0);
+  transition:
+    background-color 0.35s ease,
+    overlay 0.35s allow-discrete,
+    display 0.35s allow-discrete;
+}
+
+.drawer[open]::backdrop {
+  background-color: rgb(11 7 9 / 0.6);
+}
+
+@starting-style {
+  .drawer[open] {
+    translate: 100% 0;
+  }
+
+  .drawer[open]::backdrop {
+    background-color: rgb(11 7 9 / 0);
+  }
+}
+
+/* ---------- Theme toggle sun ⇄ moon ---------- */
+
+.theme-icon :is(.sun-core, .sun-rays, .moon-bite) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 0.5s cubic-bezier(0.5, 1.4, 0.5, 1),
+    opacity 0.3s ease;
+}
+
+.theme-icon .moon-bite {
+  transform: translate(10px, -6px);
+}
+
+[data-theme="dark"] .theme-icon .sun-core {
+  transform: scale(1.6);
+}
+
+[data-theme="dark"] .theme-icon .sun-rays {
+  transform: rotate(-90deg) scale(0.4);
+  opacity: 0;
+}
+
+[data-theme="dark"] .theme-icon .moon-bite {
+  transform: translate(0, 0);
+}
+
+/* ---------- Reduced motion: static gradient, no movement ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -37,5 +446,15 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .sg-aurora {
+    animation: none;
+  }
+
+  .sg-packet,
+  .sg-spot,
+  .type-caret {
+    display: none;
   }
 }
