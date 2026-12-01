@@ -2,6 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { reportError } from "@/lib/report-error";
 import { moveRow, nextSortOrder, type Direction } from "@/lib/supabase/reorder";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/lib/types";
@@ -45,7 +46,7 @@ export async function saveTestimonial(
         .insert({ ...parsed.data, sort_order: await nextSortOrder(supabase, "testimonials") });
 
   if (error) {
-    console.error("Failed to save testimonial:", error.message);
+    reportError(error, { message: "Failed to save testimonial" });
     return { status: "error", message: "Couldn't save the testimonial. Please try again." };
   }
 

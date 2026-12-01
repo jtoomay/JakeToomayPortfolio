@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { buttonClass } from "@/components/admin/styles";
+import { reportError } from "@/lib/report-error";
 
 export default function AdminError({
   error,
@@ -11,7 +12,7 @@ export default function AdminError({
   retry: () => void;
 }) {
   useEffect(() => {
-    console.error(error);
+    reportError(error, { boundary: "admin dashboard", digest: error.digest });
   }, [error]);
 
   return (

@@ -12,6 +12,15 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Playwright output and the per-flavour e2e builds.
+    "test-results/**",
+    "playwright-report/**",
+    "blob-report/**",
+    "playwright/.cache/**",
+    "e2e/.auth/**",
+    ".next-e2e-*/**",
+    // Vitest coverage reports.
+    "coverage/**",
   ]),
 ]);
 

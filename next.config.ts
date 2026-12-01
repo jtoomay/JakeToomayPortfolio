@@ -27,6 +27,8 @@ if (supabaseUrl && usesLocalSupabase) {
 }
 
 const nextConfig: NextConfig = {
+  // Playwright builds each e2e flavour into its own dir (NEXT_PUBLIC_* values are inlined at build time).
+  distDir: process.env.NEXT_DIST_DIR ?? ".next",
   reactCompiler: true,
   cacheComponents: true,
   images: {

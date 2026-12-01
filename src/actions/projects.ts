@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { reportError } from "@/lib/report-error";
 import { PROJECT_IMAGES_BUCKET } from "@/lib/supabase/public";
 import { moveRow, nextSortOrder, type Direction } from "@/lib/supabase/reorder";
 import { createClient } from "@/lib/supabase/server";
@@ -119,7 +120,7 @@ export async function saveProject(
         errors: { slug: "Another project already uses this slug." },
       };
     }
-    console.error("Failed to save project:", error.message);
+    reportError(error, { message: "Failed to save project" });
     return { status: "error", message: "Couldn't save the project. Please try again." };
   }
 
@@ -197,7 +198,7 @@ async function uploadImage(supabase: Supabase, file: File): Promise<string | nul
     .from(PROJECT_IMAGES_BUCKET)
     .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
   if (error) {
-    console.error("Image upload failed:", error.message);
+    reportError(error, { message: "Image upload failed" });
     return null;
   }
   return path;
@@ -206,5 +207,5 @@ async function uploadImage(supabase: Supabase, file: File): Promise<string | nul
 async function removeImage(supabase: Supabase, path: string) {
   const { error } = await supabase.storage.from(PROJECT_IMAGES_BUCKET).remove([path]);
   // An orphaned file is harmless, so log instead of failing the save.
-  if (error) console.error(`Failed to remove image ${path}:`, error.message);
+  if (error) reportError(error, { message: "Failed to remove image", path });
 }

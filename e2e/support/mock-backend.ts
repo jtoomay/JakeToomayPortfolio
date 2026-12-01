@@ -1,0 +1,50 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import type { BrowserContext } from "@playwright/test";
+import { MOCKED } from "./env";
+
+/** The published, featured project in the mock seed (mirrors supabase/seed.sql). */
+export const SEED_PROJECT = {
+  slug: "sample-local-bakery-ordering-app",
+  title: "Sample: Local Bakery Ordering App",
+} as const;
+
+/** Test controls exposed by the MSW mock Supabase server (test/msw/http-server.ts). */
+export const mockBackend = {
+  /** Restores the seed data, or empties every table with `{ empty: true }`. */
+  async reset(options: { empty?: boolean } = {}) {
+    const response = await fetch(`${MOCKED.supabaseUrl}/__reset`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(options),
+    });
+    if (!response.ok) throw new Error(`POST /__reset failed (${response.status})`);
+  },
+
+  /** A JSON snapshot of the in-memory tables. */
+  async snapshot(): Promise<unknown> {
+    const response = await fetch(`${MOCKED.supabaseUrl}/__db`);
+    if (!response.ok) throw new Error(`GET /__db failed (${response.status})`);
+    return response.json();
+  },
+};
+
+/**
+ * Public pages read the database through 'use cache', so the build bakes the seed data into the
+ * prerendered pages and later mock-DB changes don't show up for hours. Draft mode makes Next render
+ * the request fresh, re-run cached functions, and *not* write the result back to the cache, so a
+ * test can see the live mock DB without affecting what other tests get served.
+ */
+export async function enableDraftMode(context: BrowserContext) {
+  const manifestPath = path.resolve(MOCKED.distDir, "prerender-manifest.json");
+  const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as {
+    preview: { previewModeId: string };
+  };
+  await context.addCookies([
+    {
+      name: "__prerender_bypass",
+      value: manifest.preview.previewModeId,
+      url: MOCKED.baseURL,
+    },
+  ]);
+}

@@ -91,6 +91,48 @@ To give someone else admin access, create their user and run the insert with the
 
 Schema changes go in a **new** migration file: `pnpm supabase migration new <name>`. Never edit a migration that has already been pushed to production.
 
+## Testing
+
+| Command | What it runs | Needs Docker? |
+| --- | --- | --- |
+| `pnpm test` / `pnpm test:watch` | Vitest unit and component tests (MSW fakes Supabase) | No |
+| `pnpm test:coverage` | Unit tests with coverage thresholds | No |
+| `pnpm test:e2e:mocked` | Playwright against the MSW mock Supabase | No |
+| `pnpm test:e2e:full` | Playwright against local Supabase | Yes (`pnpm db:start`) |
+| `pnpm test:e2e` | Both browser suites | Yes |
+| `pnpm test:all` | Lint, types, unit coverage, then both browser suites | Yes |
+
+### Browser tests (Playwright)
+
+Specs live in `e2e/`. Each suite runs in two projects, desktop Chrome and a Pixel 7 phone. Playwright builds and starts the app itself; you don't need `pnpm dev` running.
+
+- **Mocked** (`e2e/mocked/`, port 3100): starts the mock Supabase from `test/msw/` (`pnpm mock:supabase`, port 54999), then runs `next build && next start` against it. It covers the public site: every homepage section, mobile layout, nav and the mobile drawer, theme toggle, reduced motion, the contact form (success, validation, bot check, rate limit), `/work`, 404s, `robots.txt`, `sitemap.xml`, and that Google Analytics is off.
+- **Full** (`e2e/full/`, port 3200): builds with your `.env.local` against local Supabase and drives the admin like a real user: sign-in rules, contact form → inbox → read/archive/restore/delete, projects with an image upload, reorder/unpublish/delete, testimonials, and sign out.
+
+How the full suite treats your local data:
+
+- Setup creates throwaway users (`e2e-admin@example.test`, `e2e-signout@example.test`, and the non-admin `e2e-user@example.test`) with random passwords. Their credentials and the saved admin session go in `e2e/.auth/` (gitignored).
+- Everything a test creates is tagged `e2e-…` (titles, slugs, names) or uses an `@example.test` email. Teardown deletes exactly those rows, their uploaded images, and the e2e users, even when tests fail. Your own users, messages, projects and testimonials are never touched.
+- If Supabase isn't running, the run stops immediately and tells you to run `pnpm db:start`.
+
+Good to know:
+
+- Each suite does a production build into its own folder (`.next-e2e-mocked`, `.next-e2e-full`), because `NEXT_PUBLIC_*` values are baked in at build time. Expect a minute or two before the first test. Locally, a server already running on 3100/3200 is reused, so restarting it is what picks up code changes.
+- The builds add their type folders to `tsconfig.json`'s `include` and point `next-env.d.ts` at the last build. That's normal Next.js behaviour; `pnpm dev` points it back.
+- Tests run one at a time because they share a database (and the mock DB).
+- `pnpm exec playwright show-report` opens the last HTML report. Failed tests keep a trace: `pnpm exec playwright show-trace test-results/<test>/trace.zip`.
+- First time only: `pnpm exec playwright install chromium`.
+
+### CI
+
+`.github/workflows/ci.yml` runs on pull requests and pushes to `develop` and `main`, in three parallel jobs:
+
+1. **checks**: install, lint, `next typegen && tsc --noEmit`, `test:coverage`, `build`.
+2. **e2e-mocked**: the mocked browser suite. No Docker.
+3. **e2e-full**: starts Supabase on the runner (`supabase start`, `db reset`), writes `.env.local` from `supabase status`, then runs the full suite.
+
+No repository secrets are needed. When a browser job fails, the Playwright report and traces are uploaded as an artifact on the run.
+
 ## Environments & release
 
 | Environment | Branch | Runs on | Database |

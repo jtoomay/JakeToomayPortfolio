@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { reportError } from "@/lib/report-error";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Project } from "@/lib/types";
 import { toProject } from "./mappers";
@@ -20,7 +21,7 @@ async function readPublishedProjects(): Promise<Project[]> {
     .order("created_at");
 
   if (error) {
-    console.error("Failed to load projects:", error.message);
+    reportError(error, { message: "Failed to load projects" });
     return [];
   }
   return data.map(toProject);
@@ -57,7 +58,7 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
     .maybeSingle();
 
   if (error) {
-    console.error(`Failed to load project "${slug}":`, error.message);
+    reportError(error, { message: "Failed to load project", slug });
     return null;
   }
   return data ? toProject(data) : null;

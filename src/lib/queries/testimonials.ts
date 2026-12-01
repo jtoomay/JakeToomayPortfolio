@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { reportError } from "@/lib/report-error";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Testimonial } from "@/lib/types";
 import { toTestimonial } from "./mappers";
@@ -22,7 +23,7 @@ export async function getPublishedTestimonials(): Promise<Testimonial[]> {
     .order("created_at");
 
   if (error) {
-    console.error("Failed to load testimonials:", error.message);
+    reportError(error, { message: "Failed to load testimonials" });
     return [];
   }
   return data.map(toTestimonial);

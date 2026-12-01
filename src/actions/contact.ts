@@ -2,6 +2,7 @@
 
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
+import { reportError } from "@/lib/report-error";
 import { site } from "@/lib/site";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { ContactField, ContactState } from "@/lib/types";
@@ -52,7 +53,9 @@ export async function submitContact(
   const ipHash = await hashClientIp();
   const supabase = createPublicClient();
   if (!ipHash || !supabase) {
-    console.error("Contact form is misconfigured: check Supabase env vars and IP_HASH_SALT.");
+    reportError(
+      new Error("Contact form is misconfigured: check Supabase env vars and IP_HASH_SALT."),
+    );
     return FAILURE;
   }
 
@@ -73,7 +76,7 @@ export async function submitContact(
     };
   }
   if (error) {
-    console.error("submit_contact failed:", error.message);
+    reportError(error, { message: "submit_contact failed" });
     return FAILURE;
   }
 
