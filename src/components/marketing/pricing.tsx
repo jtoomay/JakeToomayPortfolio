@@ -3,7 +3,7 @@ import { CheckIcon } from "@/components/ui/icons";
 import { Reveal } from "@/components/ui/reveal";
 import { Section } from "@/components/ui/section";
 import { SlantTag } from "@/components/ui/slant-tag";
-import { contactHrefFor, pricing, type PricingTier } from "@/lib/site";
+import { contactHrefFor, pricing, supportPolicy, type PricingTier } from "@/lib/site";
 
 export function Pricing() {
   return (
@@ -11,7 +11,7 @@ export function Pricing() {
       id="pricing"
       label="// 02 Pricing"
       title="Straightforward pricing."
-      intro="You get a fixed quote before any work starts. No hourly billing, no surprise invoices."
+      intro="You get a fixed quote before any work starts. No surprise invoices."
       className="bg-surface-2/60"
     >
       <ul className="grid gap-6 lg:grid-cols-3 lg:items-stretch">
@@ -24,6 +24,7 @@ export function Pricing() {
         ))}
       </ul>
       <p className="mt-8 text-center font-mono text-sm text-muted">{pricing.note}</p>
+      <p className="mt-2 text-center font-mono text-sm text-muted">{supportPolicy.summary}</p>
     </Section>
   );
 }

@@ -16,6 +16,12 @@ test("every homepage section renders", async ({ home }) => {
   await expect(home.section(TESTIMONIALS_HEADING)).toHaveCount(0);
 });
 
+test("the footer credits Jake in Overland Park", async ({ home, page }) => {
+  await home.goto();
+
+  await expect(page.getByRole("contentinfo")).toContainText("Built by Jake in Overland Park, KS");
+});
+
 test("pages don't scroll sideways on a 375px phone", async ({ home, page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   for (const path of ["/", "/work", `/work/${SEED_PROJECT.slug}`]) {

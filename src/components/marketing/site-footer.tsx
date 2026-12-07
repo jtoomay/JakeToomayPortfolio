@@ -70,7 +70,7 @@ export function SiteFooter() {
           <p>
             © <CurrentYear /> {site.legalName}. All rights reserved.
           </p>
-          <p className="font-mono">Built by hand in {site.area}.</p>
+          <p className="font-mono">Built by Jake in {site.city}, {site.region}</p>
         </Container>
       </div>
     </footer>

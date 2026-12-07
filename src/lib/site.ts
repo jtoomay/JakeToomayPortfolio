@@ -180,6 +180,13 @@ export const pricing = {
   note: "Price scales with features. Every project starts with a free consultation.",
 } as const;
 
+const FREE_FIX_DAYS = 7;
+
+export const supportPolicy = {
+  freeFixDays: FREE_FIX_DAYS,
+  summary: `Any issues found within ${FREE_FIX_DAYS} days of launch are fixed for free. After that, changes are billed at an affordable hourly rate.`,
+} as const;
+
 export const process = [
   {
     title: "Free consult",
@@ -195,7 +202,7 @@ export const process = [
   },
   {
     title: "Launch & support",
-    description: "I handle launch and hosting, then stay one email away for fixes and updates.",
+    description: `I handle launch and hosting. Issues found in the first ${FREE_FIX_DAYS} days are fixed free, then I'm one email away for updates at an affordable hourly rate.`,
   },
 ] as const;
 
@@ -229,7 +236,7 @@ export const faq = [
   {
     question: "How much does a website cost?",
     answer:
-      "Business websites start at $1,500. Web and mobile apps are quoted per project, because the price depends on the features you need. After a free consultation you get a fixed quote, so there are no hourly surprises.",
+      "Business websites start at $1,500. Web and mobile apps are quoted per project, because the price depends on the features you need. After a free consultation you get a fixed quote for the build, so the price won't change on you.",
   },
   {
     question: "How long does it take?",
@@ -244,7 +251,7 @@ export const faq = [
   {
     question: "Can I make edits after launch?",
     answer:
-      "Yes. I fix launch issues at no charge, and after that I'm one email away for updates. If you'd rather change text and photos yourself, I can build that in.",
+      `Yes. ${supportPolicy.summary} If you'd rather change text and photos yourself, I can build that in.`,
   },
   {
     question: "Who owns the code?",

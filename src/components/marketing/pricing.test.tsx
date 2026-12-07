@@ -1,7 +1,7 @@
 import { renderUi } from "@test/render";
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { pricing } from "@/lib/site";
+import { pricing, supportPolicy } from "@/lib/site";
 import { Pricing } from "./pricing";
 
 const card = (name: string) => screen.getByRole("heading", { level: 3, name }).closest("article")!;
@@ -13,6 +13,13 @@ describe("Pricing", () => {
     expect(screen.getByRole("region", { name: "Straightforward pricing." })).toHaveAttribute("id", "pricing");
     expect(screen.getAllByRole("article")).toHaveLength(pricing.tiers.length);
     expect(screen.getByText(pricing.note)).toBeInTheDocument();
+  });
+
+  it("states the free-fix window and hourly rate after launch", () => {
+    renderUi(<Pricing />);
+
+    expect(screen.getByText(supportPolicy.summary)).toBeInTheDocument();
+    expect(screen.queryByText(/no hourly/i)).not.toBeInTheDocument();
   });
 
   it.each(pricing.tiers.map((tier) => [tier.name, tier] as const))(
