@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { THEME_COLORS } from "@/components/theme-color-sync";
 import { ThemeProvider } from "@/components/theme-provider";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -26,10 +27,8 @@ const jetbrainsMono = JetBrains_Mono({
 const defaultTitle = `${site.name} — ${site.tagline}`;
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf7f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0709" },
-  ],
+  // Dark is the default theme; ThemeColorSync updates this when the visitor switches.
+  themeColor: THEME_COLORS.dark,
 };
 
 export const metadata: Metadata = {

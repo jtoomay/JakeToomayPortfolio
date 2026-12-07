@@ -42,28 +42,28 @@ describe("GlobalError", () => {
   });
 
   it("uses the saved theme", () => {
-    mockColorScheme(false);
-    window.localStorage.setItem("theme", "dark");
+    mockColorScheme(true);
+    window.localStorage.setItem("theme", "light");
     renderGlobalError(new Error("boom"));
 
-    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.dataset.theme).toBe("light");
   });
 
-  it("falls back to the OS color scheme", () => {
-    mockColorScheme(true);
+  it("defaults to dark regardless of the OS color scheme", () => {
+    mockColorScheme(false);
     window.localStorage.setItem("theme", "system");
     renderGlobalError(new Error("boom"));
 
     expect(document.documentElement.dataset.theme).toBe("dark");
   });
 
-  it("falls back to the OS color scheme when storage is blocked", () => {
+  it("defaults to dark when storage is blocked", () => {
     mockColorScheme(false);
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("SecurityError");
     });
     renderGlobalError(new Error("boom"));
 
-    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(document.documentElement.dataset.theme).toBe("dark");
   });
 });

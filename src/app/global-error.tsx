@@ -4,16 +4,16 @@ import { useEffect } from "react";
 import { reportError } from "@/lib/report-error";
 import "./globals.css";
 
-/** Matches next-themes (storage key "theme"), since the root layout's ThemeProvider isn't mounted here. */
+/** Matches next-themes (storage key "theme", default "dark"), since the root layout's ThemeProvider isn't mounted here. */
 function applySavedTheme() {
   let theme: string | null = null;
   try {
     theme = window.localStorage.getItem("theme");
   } catch {
-    // Storage blocked: fall back to the OS setting.
+    // Storage blocked: use the default theme.
   }
   if (theme !== "light" && theme !== "dark") {
-    theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    theme = "dark";
   }
   document.documentElement.dataset.theme = theme;
 }

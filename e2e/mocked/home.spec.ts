@@ -38,19 +38,26 @@ test("pages don't scroll sideways on a 375px phone", async ({ home, page }) => {
   }
 });
 
-test("the theme toggle switches themes and remembers the choice", async ({ home, page }) => {
+test("the site defaults to dark, and the toggle switches theme and browser bar color", async ({ home, page }) => {
+  const html = page.locator("html");
+  const themeColor = page.locator('meta[name="theme-color"]');
+
   await home.goto();
-  // next-themes follows the OS preference (light in Playwright) until the visitor picks one.
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  // Dark is the default even though Playwright's OS preference is light.
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(themeColor).toHaveAttribute("content", "#0b0709");
 
   await home.themeToggle.click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(themeColor).toHaveAttribute("content", "#fbf7f5");
 
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(themeColor).toHaveAttribute("content", "#fbf7f5");
 
   await home.themeToggle.click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(themeColor).toHaveAttribute("content", "#0b0709");
 });
 
 test.describe("hero background motion", () => {

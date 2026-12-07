@@ -63,7 +63,9 @@
 /* ---------- Base ---------- */
 
 @layer base {
+  /* Paint the canvas too: iOS Safari tints its bars (and overscroll) from it. */
   html {
+    background-color: var(--bg);
     scroll-padding-top: 5.5rem;
     -webkit-tap-highlight-color: transparent;
   }
