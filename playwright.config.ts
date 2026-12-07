@@ -1,11 +1,12 @@
 import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
 import { ADMIN_STORAGE_STATE, FULL, MOCKED } from "./e2e/support/env";
+import { localSupabaseEnv } from "./e2e/support/local-supabase";
 
 /**
  * Two flavours of browser test, each in a desktop and a Pixel 7 viewport:
  *
  * - mocked-*: production build against the MSW mock Supabase (test/msw/http-server.ts). No Docker.
- * - full-*:   production build against local Supabase (`pnpm db:start`) using .env.local.
+ * - full-*:   production build against local Supabase (`pnpm db:start`), URL and key from `supabase status`.
  *
  * Each flavour builds into its own dist dir because NEXT_PUBLIC_* values are inlined at build time.
  * `webServer` is global in Playwright, so only the servers for the selected projects are started:
@@ -84,7 +85,9 @@ if (suites.has("mocked")) {
 
 if (suites.has("full")) {
   // Fail before spending a minute on the build if local Supabase isn't running.
-  const server = nextServer(FULL.port, { NEXT_DIST_DIR: FULL.distDir });
+  // Pinned to local Supabase: setup/teardown seed it, so .env.local pointing at a hosted
+  // project must never route e2e writes to production.
+  const server = nextServer(FULL.port, { NEXT_DIST_DIR: FULL.distDir, ...localSupabaseEnv() });
   webServer.push({ ...server, command: `node e2e/support/require-supabase.mts && ${server.command}` });
 }
 

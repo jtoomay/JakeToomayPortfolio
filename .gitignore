@@ -46,3 +46,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# claude code (local settings and worktrees)
+/.claude/settings.local.json
+/.claude/worktrees/

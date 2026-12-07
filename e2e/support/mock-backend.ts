@@ -21,6 +21,16 @@ export const mockBackend = {
     if (!response.ok) throw new Error(`POST /__reset failed (${response.status})`);
   },
 
+  /** Simulates an unreachable database: every Supabase route answers 503 until restored. */
+  async setOutage(down: boolean) {
+    const response = await fetch(`${MOCKED.supabaseUrl}/__outage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ down }),
+    });
+    if (!response.ok) throw new Error(`POST /__outage failed (${response.status})`);
+  },
+
   /** A JSON snapshot of the in-memory tables. */
   async snapshot(): Promise<unknown> {
     const response = await fetch(`${MOCKED.supabaseUrl}/__db`);

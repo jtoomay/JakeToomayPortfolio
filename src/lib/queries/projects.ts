@@ -5,13 +5,17 @@ import { createPublicClient } from "@/lib/supabase/public";
 import type { Project } from "@/lib/types";
 import { toProject } from "./mappers";
 
-// Public reads for the marketing site. Cached until an admin edit calls
-// updateTag("projects"). Failures are logged and degrade to empty results so a
-// missing or unreachable database never breaks the build or the homepage.
+// Public reads for the marketing site. Cached for hours, and until an admin edit calls
+// updateTag("projects"). A failed read degrades to an empty result so an unreachable
+// database never breaks the build or the homepage, but it's only cached for minutes
+// (see cacheLife "minutes": revalidates after 1 minute) so the site recovers on its own
+// instead of looking empty for hours.
 
-async function readPublishedProjects(): Promise<Project[]> {
+type ProjectsResult = { projects: Project[]; failed: boolean };
+
+async function readPublishedProjects(): Promise<ProjectsResult> {
   const supabase = createPublicClient();
-  if (!supabase) return [];
+  if (!supabase) return { projects: [], failed: false };
 
   const { data, error } = await supabase
     .from("projects")
@@ -21,34 +25,39 @@ async function readPublishedProjects(): Promise<Project[]> {
     .order("created_at");
 
   if (error) {
-    reportError(error, { message: "Failed to load projects" });
-    return [];
+    reportError(error, { message: "Failed to load projects" }, { level: "warn" });
+    return { projects: [], failed: true };
   }
-  return data.map(toProject);
+  return { projects: data.map(toProject), failed: false };
 }
 
 export async function getPublishedProjects(): Promise<Project[]> {
   "use cache";
   cacheTag("projects");
-  cacheLife("hours");
-  return readPublishedProjects();
+  const { projects, failed } = await readPublishedProjects();
+  if (failed) cacheLife("minutes");
+  else cacheLife("hours");
+  return projects;
 }
 
 export async function getFeaturedProjects(): Promise<Project[]> {
   "use cache";
   cacheTag("projects");
-  cacheLife("hours");
-  const projects = await readPublishedProjects();
+  const { projects, failed } = await readPublishedProjects();
+  if (failed) cacheLife("minutes");
+  else cacheLife("hours");
   return projects.filter((project) => project.featured);
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
   "use cache";
   cacheTag("projects");
-  cacheLife("hours");
 
   const supabase = createPublicClient();
-  if (!supabase) return null;
+  if (!supabase) {
+    cacheLife("hours");
+    return null;
+  }
 
   const { data, error } = await supabase
     .from("projects")
@@ -58,8 +67,10 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
     .maybeSingle();
 
   if (error) {
-    reportError(error, { message: "Failed to load project", slug });
+    reportError(error, { message: "Failed to load project", slug }, { level: "warn" });
+    cacheLife("minutes");
     return null;
   }
+  cacheLife("hours");
   return data ? toProject(data) : null;
 }

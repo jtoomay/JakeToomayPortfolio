@@ -37,6 +37,8 @@ export default defineConfig({
         "src/actions/**/*.ts",
         "src/proxy.ts",
         "src/components/theme-toggle.tsx",
+        "src/app/global-error.tsx",
+        "src/app/(marketing)/error.tsx",
         "src/components/marketing/{contact-form,faq-item,mobile-drawer,pricing}.tsx",
         "src/components/admin/{confirm-button,image-input,login-form,project-form,testimonial-form}.tsx",
         "src/components/admin/{format,use-form-action}.ts",

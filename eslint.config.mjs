@@ -21,6 +21,8 @@ const eslintConfig = defineConfig([
     ".next-e2e-*/**",
     // Vitest coverage reports.
     "coverage/**",
+    // Claude Code worktrees are separate checkouts with their own builds.
+    ".claude/**",
   ]),
 ]);
 

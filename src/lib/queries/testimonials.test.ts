@@ -27,15 +27,20 @@ describe("getPublishedTestimonials", () => {
       quote: expect.any(String),
     });
     expect(nextCache.cacheTag).toHaveBeenCalledWith("testimonials");
+    expect(nextCache.cacheLife).toHaveBeenCalledWith("hours");
   });
 
   it("degrades to an empty list and reports the error", async () => {
     const message = failTable("get", "testimonials");
 
     expect(await getPublishedTestimonials()).toEqual([]);
-    expect(reportError).toHaveBeenCalledWith(expect.objectContaining({ message }), {
-      message: "Failed to load testimonials",
-    });
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ message }),
+      { message: "Failed to load testimonials" },
+      { level: "warn" },
+    );
+    expect(nextCache.cacheLife).toHaveBeenCalledWith("minutes");
+    expect(nextCache.cacheLife).not.toHaveBeenCalledWith("hours");
   });
 
   it("returns an empty list when Supabase isn't configured", async () => {

@@ -70,6 +70,12 @@ describe("getProjectBySlug", () => {
   it.each(["draft", "missing"])("returns null for %s", async (slug) => {
     expect(await getProjectBySlug(slug)).toBeNull();
   });
+
+  it("caches a successful lookup for hours", async () => {
+    await getProjectBySlug("third");
+    expect(nextCache.cacheTag).toHaveBeenCalledWith("projects");
+    expect(nextCache.cacheLife).toHaveBeenCalledWith("hours");
+  });
 });
 
 describe("when Supabase fails", () => {
@@ -80,19 +86,36 @@ describe("when Supabase fails", () => {
     const message = failTable("get", "projects");
 
     expect(await load()).toEqual([]);
-    expect(reportError).toHaveBeenCalledWith(expect.objectContaining({ message }), {
-      message: "Failed to load projects",
-    });
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ message }),
+      { message: "Failed to load projects" },
+      { level: "warn" },
+    );
+  });
+
+  it.each([
+    ["getPublishedProjects", () => getPublishedProjects()],
+    ["getFeaturedProjects", () => getFeaturedProjects()],
+  ])("%s caches a failure for minutes, not hours", async (_name, load) => {
+    failTable("get", "projects");
+
+    await load();
+
+    expect(nextCache.cacheLife).toHaveBeenCalledWith("minutes");
+    expect(nextCache.cacheLife).not.toHaveBeenCalledWith("hours");
   });
 
   it("getProjectBySlug degrades to null and reports the slug", async () => {
     const message = failTable("get", "projects");
 
     expect(await getProjectBySlug("third")).toBeNull();
-    expect(reportError).toHaveBeenCalledWith(expect.objectContaining({ message }), {
-      message: "Failed to load project",
-      slug: "third",
-    });
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ message }),
+      { message: "Failed to load project", slug: "third" },
+      { level: "warn" },
+    );
+    expect(nextCache.cacheLife).toHaveBeenCalledWith("minutes");
+    expect(nextCache.cacheLife).not.toHaveBeenCalledWith("hours");
   });
 });
 

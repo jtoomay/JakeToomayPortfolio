@@ -1,12 +1,13 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
-import { SEED_PROJECT } from "../support/mock-backend";
+import { enableDraftMode, mockBackend, SEED_PROJECT } from "../support/mock-backend";
 import { HOME_SECTIONS, SELECTED_WORK_HEADING, TESTIMONIALS_HEADING } from "../support/pages/home-page";
 
 test("every homepage section renders", async ({ home }) => {
   await home.goto();
 
   await expect(home.heroHeading).toHaveText(/Your business deserves software that\s+works as hard as you do\./);
+  await expect(home.page.getByText("Overland Park, KS · Serving the Kansas City metro")).toBeVisible();
   for (const heading of Object.values(HOME_SECTIONS)) {
     await expect(home.section(heading), heading).toBeAttached();
   }
@@ -75,4 +76,29 @@ test("Google Analytics isn't loaded when no measurement ID is set", async ({ hom
   await home.goto();
   await expect(page.locator('script[src*="googletagmanager"]')).toHaveCount(0);
   expect(analyticsRequests).toEqual([]);
+});
+
+test.describe("when the database is unreachable", () => {
+  test.afterEach(async () => {
+    await mockBackend.setOutage(false);
+  });
+
+  test("the homepage and /work still render, without the database sections", async ({ page, context, home, work }) => {
+    // Draft mode renders from the (now failing) mock DB instead of the prerendered cache.
+    await enableDraftMode(context);
+    await mockBackend.setOutage(true);
+
+    await home.goto();
+    await expect(home.heroHeading).toBeVisible();
+    for (const heading of Object.values(HOME_SECTIONS)) {
+      await expect(home.section(heading), heading).toBeAttached();
+    }
+    await expect(home.section(SELECTED_WORK_HEADING)).toHaveCount(0);
+    await expect(home.section(TESTIMONIALS_HEADING)).toHaveCount(0);
+
+    expect(await work.titles()).toEqual([]);
+    await expect(work.emptyState).toBeVisible();
+    // Degrades quietly: no error page. (Next's empty route announcer also has role="alert".)
+    await expect(page.getByText("Something went wrong")).toHaveCount(0);
+  });
 });

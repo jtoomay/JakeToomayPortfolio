@@ -9,6 +9,8 @@
  *   GET  /__health   → 200 {"ok":true}
  *   POST /__reset    → reseed; optional JSON body {"empty": true} for no rows at all
  *   GET  /__db       → JSON snapshot of every table and stored object
+ *   POST /__outage   → JSON body {"down": true} makes every Supabase route answer 503
+ *                      (simulates an unreachable database); {"down": false} restores it.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { getResponse } from "msw";
@@ -56,13 +58,22 @@ async function send(res: ServerResponse, response: Response) {
 
 const json = (status: number, body: unknown) => Response.json(body, { status });
 
+let outage = false;
+
+function parseJson(body: Body | undefined): Record<string, unknown> {
+  return body?.length ? JSON.parse(Buffer.from(body).toString("utf8")) : {};
+}
+
 function handleControl(method: string, pathname: string, body: Body | undefined) {
   if (method === "GET" && pathname === "/__health") return json(200, { ok: true });
   if (method === "GET" && pathname === "/__db") return json(200, snapshotDb());
   if (method === "POST" && pathname === "/__reset") {
-    const options = body?.length ? JSON.parse(Buffer.from(body).toString("utf8")) : {};
-    resetDb({ empty: Boolean(options.empty) });
+    resetDb({ empty: Boolean(parseJson(body).empty) });
     return json(200, { ok: true });
+  }
+  if (method === "POST" && pathname === "/__outage") {
+    outage = Boolean(parseJson(body).down);
+    return json(200, { ok: true, down: outage });
   }
   return null;
 }
@@ -78,6 +89,7 @@ const server = createServer(async (req, res) => {
 
     const control = handleControl(method, pathname, body);
     if (control) return send(res, control);
+    if (outage) return send(res, json(503, { message: "Service Unavailable (simulated outage)" }));
 
     const request = toFetchRequest(req, body);
     const response = await getResponse(handlers, request);

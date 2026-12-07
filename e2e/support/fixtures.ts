@@ -1,5 +1,5 @@
 import { randomBytes, randomInt } from "node:crypto";
-import { test as base } from "@playwright/test";
+import { expect, test as base } from "@playwright/test";
 import { E2E_PREFIX } from "./env";
 import { ContactForm } from "./pages/contact-form";
 import { HomePage } from "./pages/home-page";
@@ -15,6 +15,14 @@ function randomClientIp() {
 }
 
 type Fixtures = {
+  /**
+   * Browser console errors a test expects, as patterns. Every other `console.error` or uncaught
+   * page error fails the test, so hydration mismatches and runtime errors can't slip through.
+   * Override per file or describe block: `test.use({ allowedConsoleErrors: [/status of 404/] })`.
+   */
+  allowedConsoleErrors: RegExp[];
+  /** Auto fixture that enforces the rule above for every test. */
+  consoleGuard: void;
   /** The client IP the app sees for this test (sent as x-forwarded-for). */
   clientIp: string;
   home: HomePage;
@@ -23,6 +31,26 @@ type Fixtures = {
 };
 
 export const test = base.extend<Fixtures>({
+  allowedConsoleErrors: [[], { option: true }],
+  consoleGuard: [
+    async ({ page, allowedConsoleErrors }, provide) => {
+      const problems: string[] = [];
+      const allowed = (text: string) => allowedConsoleErrors.some((pattern) => pattern.test(text));
+
+      page.on("console", (message) => {
+        if (message.type() !== "error" || allowed(message.text())) return;
+        const { url, lineNumber } = message.location();
+        problems.push(`console.error: ${message.text()}${url ? ` (${url}:${lineNumber})` : ""}`);
+      });
+      page.on("pageerror", (error) => {
+        if (!allowed(error.message)) problems.push(`uncaught: ${error.message}`);
+      });
+
+      await provide();
+      expect(problems, "the browser logged errors during this test").toEqual([]);
+    },
+    { auto: true },
+  ],
   clientIp: async ({}, provide) => {
     await provide(randomClientIp());
   },

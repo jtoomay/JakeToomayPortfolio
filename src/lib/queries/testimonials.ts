@@ -5,15 +5,18 @@ import { createPublicClient } from "@/lib/supabase/public";
 import type { Testimonial } from "@/lib/types";
 import { toTestimonial } from "./mappers";
 
-// Cached until an admin edit calls updateTag("testimonials"). Degrades to an
-// empty list on failure so the homepage still renders.
+// Cached for hours, and until an admin edit calls updateTag("testimonials"). A failed
+// read degrades to an empty list so the homepage still renders, and is only cached for
+// minutes so the section comes back on its own once the database is reachable.
 export async function getPublishedTestimonials(): Promise<Testimonial[]> {
   "use cache";
   cacheTag("testimonials");
-  cacheLife("hours");
 
   const supabase = createPublicClient();
-  if (!supabase) return [];
+  if (!supabase) {
+    cacheLife("hours");
+    return [];
+  }
 
   const { data, error } = await supabase
     .from("testimonials")
@@ -23,8 +26,10 @@ export async function getPublishedTestimonials(): Promise<Testimonial[]> {
     .order("created_at");
 
   if (error) {
-    reportError(error, { message: "Failed to load testimonials" });
+    reportError(error, { message: "Failed to load testimonials" }, { level: "warn" });
+    cacheLife("minutes");
     return [];
   }
+  cacheLife("hours");
   return data.map(toTestimonial);
 }

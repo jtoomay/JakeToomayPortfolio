@@ -34,7 +34,7 @@ export const nav = [
 ] as const;
 
 export const hero = {
-  eyebrow: `Independent studio · ${site.city}, ${site.region}`,
+  eyebrow: `${site.city}, ${site.region} · Serving the Kansas City metro`,
   headline: "Your business deserves software that",
   highlight: "works as hard as you do.",
   subhead: `Websites, iOS and Android apps, desktop software, and custom tools, designed and built by ${site.owner} in ${site.city}, Kansas. One developer, start to finish, so nothing gets lost along the way.`,

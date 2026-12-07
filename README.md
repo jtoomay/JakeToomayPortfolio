@@ -26,6 +26,8 @@ Marketing site and admin dashboard for **Toomay Application Development** (a Too
 
 **Prerequisites:** Node 20+, pnpm, and Docker Desktop (running).
 
+> **Always use the project's Supabase CLI** (`pnpm db:*` or `pnpm supabase …`), never a global `supabase` (for example from Homebrew). This project pins CLI v3, which reads `supabase/config.jsonc`. An older global v2 ignores that file, falls back to the default ports (54321/54322), and fails with "port is already allocated" when another local Supabase project is running.
+
 ```bash
 pnpm install
 pnpm db:start            # starts local Supabase in Docker (first run downloads images)
@@ -41,6 +43,8 @@ Fill in `.env.local`:
 | `IP_HASH_SALT` | Any random string: `openssl rand -hex 32` |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Leave empty locally |
+
+Keep `.env.local` pointed at **local** Supabase. Production values live in Vercel, not in this file. (The full e2e suite always uses local Supabase regardless, so it can never write test data to production.)
 
 Then:
 
@@ -106,8 +110,8 @@ Schema changes go in a **new** migration file: `pnpm supabase migration new <nam
 
 Specs live in `e2e/`. Each suite runs in two projects, desktop Chrome and a Pixel 7 phone. Playwright builds and starts the app itself; you don't need `pnpm dev` running.
 
-- **Mocked** (`e2e/mocked/`, port 3100): starts the mock Supabase from `test/msw/` (`pnpm mock:supabase`, port 54999), then runs `next build && next start` against it. It covers the public site: every homepage section, mobile layout, nav and the mobile drawer, theme toggle, reduced motion, the contact form (success, validation, bot check, rate limit), `/work`, 404s, `robots.txt`, `sitemap.xml`, and that Google Analytics is off.
-- **Full** (`e2e/full/`, port 3200): builds with your `.env.local` against local Supabase and drives the admin like a real user: sign-in rules, contact form → inbox → read/archive/restore/delete, projects with an image upload, reorder/unpublish/delete, testimonials, and sign out.
+- **Mocked** (`e2e/mocked/`, port 3100): starts the mock Supabase from `test/msw/` (`pnpm mock:supabase`, port 54999), then runs `next build && next start` against it. It covers the public site: every homepage section, mobile layout, nav and the mobile drawer, theme toggle, reduced motion, the contact form (success, validation, bot check, rate limit), `/work`, 404s (including `noindex` on soft 404s), a simulated database outage (`POST /__outage` on the mock), `robots.txt`, `sitemap.xml`, and that Google Analytics is off.
+- **Full** (`e2e/full/`, port 3200): builds against local Supabase (URL and key come from `pnpm supabase status`, overriding `.env.local`) and drives the admin like a real user: sign-in rules, contact form → inbox → read/archive/restore/delete, projects with an image upload, reorder/unpublish/delete, testimonials, and sign out.
 
 How the full suite treats your local data:
 
@@ -120,6 +124,7 @@ Good to know:
 - Each suite does a production build into its own folder (`.next-e2e-mocked`, `.next-e2e-full`), because `NEXT_PUBLIC_*` values are baked in at build time. Expect a minute or two before the first test. Locally, a server already running on 3100/3200 is reused, so restarting it is what picks up code changes.
 - The builds add their type folders to `tsconfig.json`'s `include` and point `next-env.d.ts` at the last build. That's normal Next.js behaviour; `pnpm dev` points it back.
 - Tests run one at a time because they share a database (and the mock DB).
+- Any browser `console.error` or uncaught page error fails the test (the `consoleGuard` fixture in `e2e/support/fixtures.ts`). A test that expects one declares it: `test.use({ allowedConsoleErrors: [/pattern/] })`.
 - `pnpm exec playwright show-report` opens the last HTML report. Failed tests keep a trace: `pnpm exec playwright show-trace test-results/<test>/trace.zip`.
 - First time only: `pnpm exec playwright install chromium`.
 
@@ -139,7 +144,7 @@ No repository secrets are needed. When a browser job fails, the Playwright repor
 | --- | --- | --- | --- |
 | Feature work | `feature/*` | Your machine | Local Supabase |
 | **QA** | `develop` | Your machine (`pnpm dev`) | Local Supabase + `.env.local` |
-| **Prod** | `main` | Hosted (Vercel suggested) | Hosted Supabase project |
+| **Prod** | `main` | Vercel | Hosted Supabase project |
 
 **Flow:** branch from `develop` as `feature/<name>` → open a PR into `develop` → check it locally (QA) → open a PR from `develop` into `main` to release.
 
@@ -158,17 +163,19 @@ No repository secrets are needed. When a browser job fails, the Playwright repor
    ```bash
    pnpm supabase login
    pnpm supabase link --project-ref <your-project-ref>
-   pnpm supabase db push        # applies supabase/migrations; never runs seed.sql
+   pnpm supabase db push --remote   # applies supabase/migrations; never runs seed.sql
    ```
 
+   `--remote` is required: CLI v3 pushes to the **local** database by default, even when linked. Check the `Target:` line in the output names your hosted project.
+
 4. **Create the admin user** in the hosted dashboard (Authentication → Add user), then run the `insert into public.admins …` SQL above in the hosted SQL Editor.
-5. **Create the host project** (for example Vercel → Import the GitHub repo, production branch `main`) and set these environment variables for **Production**:
+5. **Set up Vercel** (Import the GitHub repo, or reuse an existing project): Framework preset **Next.js** with no build-command or output-directory overrides, production branch `main`. Set these environment variables for **Production**:
 
    | Variable | Value |
    | --- | --- |
    | `NEXT_PUBLIC_SUPABASE_URL` | Project Settings → API → Project URL (`https://<ref>.supabase.co`) |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Project Settings → API Keys → publishable key |
-   | `IP_HASH_SALT` | A new random value (`openssl rand -hex 32`). Don't reuse the local one. |
+   | `IP_HASH_SALT` | A new random value (`openssl rand -hex 32`). Don't reuse the local one. Mark it **Sensitive** and never prefix it with `NEXT_PUBLIC_`. Changing it later only resets contact-form rate limits. |
    | `NEXT_PUBLIC_SITE_URL` | `https://toomay.dev` |
    | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Your GA4 ID (`G-…`). **Production only.** |
 
@@ -177,7 +184,7 @@ No repository secrets are needed. When a browser job fails, the Playwright repor
 ### Releasing a change
 
 1. Merge `develop` into `main` via a PR.
-2. If the release includes new migrations: `pnpm supabase db push` (still linked to the production project). Push the migrations **before** the new code goes live when the code depends on them.
+2. If the release includes new migrations: `pnpm supabase db push --remote` (still linked to the production project). Push the migrations **before** the new code goes live when the code depends on them.
 3. The host deploys `main` automatically.
 
 `NEXT_PUBLIC_*` values are baked in at build time, so changing one means redeploying.
