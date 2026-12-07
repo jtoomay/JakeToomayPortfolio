@@ -12,6 +12,12 @@ test("every homepage section renders", async ({ home }) => {
     await expect(home.section(heading), heading).toBeAttached();
   }
 
+  const carePlan = home.section(HOME_SECTIONS.pricing).getByRole("article", { name: "Care Plan" });
+  await carePlan.scrollIntoViewIfNeeded();
+  await expect(carePlan).toBeVisible();
+  await expect(carePlan.getByText("$100")).toBeVisible();
+  await expect(carePlan.getByText("Hosting included")).toBeVisible();
+
   // Database-backed: the seed has one featured project and no published testimonials.
   await expect(home.section(SELECTED_WORK_HEADING).getByRole("link", { name: SEED_PROJECT.title })).toBeVisible();
   await expect(home.section(TESTIMONIALS_HEADING)).toHaveCount(0);

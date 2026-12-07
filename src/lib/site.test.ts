@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { PROJECT_TYPES } from "./contact-options";
-import { contactHref, contactHrefFor, faq, nav, pricing, process, supportPolicy } from "./site";
+import { carePlan, contactHref, contactHrefFor, faq, nav, pricing, process, supportPolicy } from "./site";
 
 const projectTypeValues: readonly string[] = PROJECT_TYPES.map((option) => option.value);
 
@@ -50,5 +50,27 @@ describe("support policy", () => {
     expect(launch?.description).toMatch(/affordable hourly rate/);
 
     for (const item of faq) expect(item.answer).not.toMatch(/no hourly/i);
+  });
+});
+
+describe("care plan", () => {
+  it("costs $100 a month and includes hosting and same-day priority support", () => {
+    expect(`${carePlan.price}${carePlan.period}`).toBe("$100/month");
+    expect(carePlan.includes).toContain("Hosting included");
+    expect(carePlan.promise).toMatch(/drop everything/);
+    expect(carePlan.promise).toMatch(/same day/);
+  });
+
+  it("is reflected in the hosting FAQ, the edits FAQ and the launch step", () => {
+    const hosting = faq.find((item) => item.question === "Do you handle hosting?");
+    expect(hosting?.answer).toMatch(/\$100\/month Care Plan, hosting is included/);
+    // Clients without the plan still pay hosting at cost.
+    expect(hosting?.answer).toMatch(/no markup/);
+
+    const edits = faq.find((item) => item.question === "Can I make edits after launch?");
+    expect(edits?.answer).toMatch(/included with the \$100\/month Care Plan/);
+
+    const launch = process.find((step) => step.title === "Launch & support");
+    expect(launch?.description).toMatch(/\$100\/month Care Plan for hosting and priority support/);
   });
 });

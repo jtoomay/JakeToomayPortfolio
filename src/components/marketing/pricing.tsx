@@ -3,7 +3,7 @@ import { CheckIcon } from "@/components/ui/icons";
 import { Reveal } from "@/components/ui/reveal";
 import { Section } from "@/components/ui/section";
 import { SlantTag } from "@/components/ui/slant-tag";
-import { contactHrefFor, pricing, supportPolicy, type PricingTier } from "@/lib/site";
+import { carePlan, contactHref, contactHrefFor, pricing, supportPolicy, type PricingTier } from "@/lib/site";
 
 export function Pricing() {
   return (
@@ -23,9 +23,54 @@ export function Pricing() {
           </li>
         ))}
       </ul>
+      <Reveal className="mt-6">
+        <CarePlanCard />
+      </Reveal>
       <p className="mt-8 text-center font-mono text-sm text-muted">{pricing.note}</p>
       <p className="mt-2 text-center font-mono text-sm text-muted">{supportPolicy.summary}</p>
     </Section>
+  );
+}
+
+/** Optional monthly plan: hosting plus same-day priority support. Stacks on phones, two columns on desktop. */
+function CarePlanCard() {
+  return (
+    <article
+      aria-labelledby="care-plan-title"
+      className="grid gap-8 rounded-xl border border-border bg-surface p-6 sm:p-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-12"
+    >
+      <div className="flex flex-col">
+        <div className="flex flex-wrap items-center gap-3">
+          <h3 id="care-plan-title" className="font-display text-xl font-extrabold tracking-tight">
+            {carePlan.name}
+          </h3>
+          <SlantTag tone="brand">{carePlan.badge}</SlantTag>
+        </div>
+        <p className="mt-2 leading-relaxed text-muted">{carePlan.tagline}</p>
+
+        <p className="mt-6 flex items-baseline gap-1">
+          <span className="font-display text-4xl font-black tracking-tight">{carePlan.price}</span>
+          <span className="font-mono text-sm text-muted">{carePlan.period}</span>
+        </p>
+        <p className="mt-1 font-mono text-xs tracking-wider text-muted uppercase">{carePlan.note}</p>
+
+        <ButtonLink href={contactHref} variant="secondary" className="mt-6 w-full lg:mt-auto">
+          {carePlan.cta}
+        </ButtonLink>
+      </div>
+
+      <div>
+        <p className="border-l-4 border-accent pl-4 text-lg leading-relaxed font-semibold">{carePlan.promise}</p>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2" aria-label={`${carePlan.name} includes`}>
+          {carePlan.includes.map((item) => (
+            <li key={item} className="flex items-start gap-3">
+              <CheckIcon className="mt-0.5 size-5 shrink-0 text-accent" />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </article>
   );
 }
 

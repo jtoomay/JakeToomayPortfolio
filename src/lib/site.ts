@@ -187,6 +187,28 @@ export const supportPolicy = {
   summary: `Any issues found within ${FREE_FIX_DAYS} days of launch are fixed for free. After that, changes are billed at an affordable hourly rate.`,
 } as const;
 
+const CARE_PLAN_PRICE = "$100";
+
+/** Optional monthly management: hosting plus drop-everything priority support. */
+export const carePlan = {
+  name: "Care Plan",
+  badge: "Monthly",
+  price: CARE_PLAN_PRICE,
+  period: "/month",
+  tagline: "Launch it and forget it. I keep your site online, up to date, and first in line.",
+  promise:
+    "If anything goes wrong, from an outage to a broken form, I drop everything and I'm on it the same day.",
+  includes: [
+    "Hosting included",
+    "Priority, same-day response to outages and issues",
+    "Small content updates each month",
+    "Uptime monitoring, security updates and backups",
+    "Domain and SSL renewals handled",
+  ],
+  note: "Optional and month to month. Cancel anytime.",
+  cta: "Ask about the Care Plan",
+} as const;
+
 export const process = [
   {
     title: "Free consult",
@@ -202,7 +224,7 @@ export const process = [
   },
   {
     title: "Launch & support",
-    description: `I handle launch and hosting. Issues found in the first ${FREE_FIX_DAYS} days are fixed free, then I'm one email away for updates at an affordable hourly rate.`,
+    description: `I handle launch and hosting. Issues found in the first ${FREE_FIX_DAYS} days are fixed free, then I'm one email away for updates at an affordable hourly rate, or join the ${CARE_PLAN_PRICE}/month Care Plan for hosting and priority support.`,
   },
 ] as const;
 
@@ -246,12 +268,12 @@ export const faq = [
   {
     question: "Do you handle hosting?",
     answer:
-      "Yes. I set up hosting, your domain, and SSL as part of launch, in accounts that belong to you. Hosting costs are usually small and billed to you directly, with no markup from me.",
+      `Yes. I set up hosting, your domain, and SSL as part of launch, in accounts that belong to you. On the ${CARE_PLAN_PRICE}/month Care Plan, hosting is included and you get same-day priority support if anything goes wrong. Without it, hosting costs are usually small and billed to you directly, with no markup from me.`,
   },
   {
     question: "Can I make edits after launch?",
     answer:
-      `Yes. ${supportPolicy.summary} If you'd rather change text and photos yourself, I can build that in.`,
+      `Yes. ${supportPolicy.summary} Small monthly edits are included with the ${CARE_PLAN_PRICE}/month Care Plan. If you'd rather change text and photos yourself, I can build that in.`,
   },
   {
     question: "Who owns the code?",
