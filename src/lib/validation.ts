@@ -25,7 +25,10 @@ export const contactSchema = z.object({
     { error: "Please choose a project type." },
   ),
   budget: z
-    .enum(BUDGET_RANGES.map((option) => option.value), { error: "Please choose a budget range." })
+    .enum(
+      BUDGET_RANGES.map((option) => option.value),
+      { error: "Please choose a budget range." },
+    )
     .nullable(),
   message: z
     .string()
@@ -48,12 +51,22 @@ export const slugSchema = z
 
 export const projectSchema = z.object({
   title: requiredText("Title", 120),
-  slug: z.string().trim().pipe(z.union([z.literal(""), slugSchema])),
+  slug: z
+    .string()
+    .trim()
+    .pipe(z.union([z.literal(""), slugSchema])),
   summary: optionalText("Summary", 300).transform((value) => value ?? ""),
   description: optionalText("Description", 10000).transform((value) => value ?? ""),
   tags: z
     .string()
-    .transform((value) => [...new Set(value.split(",").map((tag) => tag.trim()).filter(Boolean))])
+    .transform((value) => [
+      ...new Set(
+        value
+          .split(",")
+          .map((tag) => tag.trim())
+          .filter(Boolean),
+      ),
+    ])
     .pipe(z.array(z.string().max(40)).max(12, { error: "Use 12 tags or fewer." })),
   liveUrl: z
     .string()

@@ -20,7 +20,9 @@ function serviceRoleKey(): string {
   });
   const match = output.match(/^SERVICE_ROLE_KEY="?([^"\n]+)"?$/m);
   if (!match) {
-    throw new Error("Couldn't read SERVICE_ROLE_KEY from `supabase status -o env`. Is local Supabase running?");
+    throw new Error(
+      "Couldn't read SERVICE_ROLE_KEY from `supabase status -o env`. Is local Supabase running?",
+    );
   }
   return (cachedKey = match[1]);
 }

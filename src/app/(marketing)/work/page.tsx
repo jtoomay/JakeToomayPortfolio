@@ -27,8 +27,8 @@ export default function WorkPage() {
             Built for businesses that needed it to work.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-            Every project here was planned, designed, built, and launched by one developer, with the owner in the loop
-            every week.
+            Every project here was planned, designed, built, and launched by one developer, with the owner in
+            the loop every week.
           </p>
 
           <div className="mt-12 sm:mt-16">
@@ -53,7 +53,9 @@ async function PublishedProjects() {
 
   return (
     <div className="flex flex-col items-start gap-6 rounded-xl border border-dashed border-border bg-surface p-8 sm:p-12">
-      <p className="max-w-xl font-display text-2xl leading-tight font-extrabold tracking-tight">{workEmpty}</p>
+      <p className="max-w-xl font-display text-2xl leading-tight font-extrabold tracking-tight">
+        {workEmpty}
+      </p>
       <ButtonLink href={contactHref}>Book a free consult</ButtonLink>
     </div>
   );

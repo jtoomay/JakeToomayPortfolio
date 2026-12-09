@@ -12,9 +12,11 @@ export async function sendContactNotification(submission: ContactNotification): 
   const config = getResendConfig();
   if (!config) {
     if (process.env.NODE_ENV === "production") {
-      reportError(new Error("RESEND_API_KEY is not set, so no email was sent"), {
-        message: "Contact notification skipped",
-      }, { level: "warn" });
+      reportError(
+        new Error("RESEND_API_KEY is not set, so no email was sent"),
+        { message: "Contact notification skipped" },
+        { level: "warn" },
+      );
     }
     return;
   }
@@ -33,8 +35,10 @@ export async function sendContactNotification(submission: ContactNotification): 
   });
 
   if (error) {
-    reportError(error, { message: "Contact notification email failed", submissionId: submission.id }, {
-      level: "warn",
-    });
+    reportError(
+      error,
+      { message: "Contact notification email failed", submissionId: submission.id },
+      { level: "warn" },
+    );
   }
 }

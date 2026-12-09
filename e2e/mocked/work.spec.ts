@@ -43,7 +43,11 @@ test.describe("with no published projects", () => {
     await mockBackend.reset();
   });
 
-  test("/work shows the empty state and the homepage hides Selected work", async ({ page, context, work }) => {
+  test("/work shows the empty state and the homepage hides Selected work", async ({
+    page,
+    context,
+    work,
+  }) => {
     // /work is prerendered from cached data at build time, so emptying the mock DB alone would
     // change nothing. Draft mode renders this request from the live mock DB without touching the cache.
     await enableDraftMode(context);

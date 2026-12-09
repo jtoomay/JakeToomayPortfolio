@@ -1,13 +1,7 @@
 import "server-only";
 import type { Tables } from "@/lib/supabase/database.types";
 import { projectImageUrl } from "@/lib/supabase/public";
-import type {
-  AdminProject,
-  AdminTestimonial,
-  Project,
-  Submission,
-  Testimonial,
-} from "@/lib/types";
+import type { AdminProject, AdminTestimonial, Project, Submission, Testimonial } from "@/lib/types";
 
 // Database rows never leave the data layer; UI only receives these shapes.
 

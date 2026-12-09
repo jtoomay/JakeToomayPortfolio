@@ -82,7 +82,12 @@ async function ProjectDetail({ params }: Props) {
         </header>
 
         <div className="relative mt-10 aspect-[16/10] overflow-hidden rounded-2xl border border-border sm:aspect-[16/9]">
-          <ProjectImage project={project} alt={project.title} sizes="(min-width: 1152px) 1152px, 100vw" preload />
+          <ProjectImage
+            project={project}
+            alt={project.title}
+            sizes="(min-width: 1152px) 1152px, 100vw"
+            preload
+          />
         </div>
 
         <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_18rem] lg:gap-16">

@@ -92,8 +92,7 @@ export function installBrowserStubs() {
   installMatchMedia();
   // Hash links (e.g. "/#pricing") scroll the page when clicked.
   window.scrollTo = vi.fn() as typeof window.scrollTo;
-  globalThis.IntersectionObserver =
-    FakeIntersectionObserver as unknown as typeof IntersectionObserver;
+  globalThis.IntersectionObserver = FakeIntersectionObserver as unknown as typeof IntersectionObserver;
   URL.createObjectURL = vi.fn(() => `blob:mock/${++objectUrlCount}`);
   URL.revokeObjectURL = vi.fn();
 }

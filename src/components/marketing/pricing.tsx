@@ -60,7 +60,9 @@ function CarePlanCard() {
       </div>
 
       <div>
-        <p className="border-l-4 border-accent pl-4 text-lg leading-relaxed font-semibold">{carePlan.promise}</p>
+        <p className="border-l-4 border-accent pl-4 text-lg leading-relaxed font-semibold">
+          {carePlan.promise}
+        </p>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2" aria-label={`${carePlan.name} includes`}>
           {carePlan.includes.map((item) => (
             <li key={item} className="flex items-start gap-3">

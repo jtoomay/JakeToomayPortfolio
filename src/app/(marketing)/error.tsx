@@ -21,7 +21,9 @@ export default function MarketingError({
   return (
     <section role="alert" aria-labelledby="error-title" className="py-20 sm:py-28">
       <Container>
-        <p className="font-mono text-sm tracking-wider text-accent uppercase">{"// Error · Signal dropped"}</p>
+        <p className="font-mono text-sm tracking-wider text-accent uppercase">
+          {"// Error · Signal dropped"}
+        </p>
         <h1
           id="error-title"
           className="mt-4 max-w-2xl font-display text-4xl leading-[1.02] font-black tracking-tight text-balance sm:text-6xl"

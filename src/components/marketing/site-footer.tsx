@@ -23,9 +23,7 @@ export function SiteFooter() {
           </Link>
           <div>
             <p className="font-display text-lg font-extrabold tracking-tight">{site.name}</p>
-            <p className="font-mono text-xs tracking-wide text-muted uppercase">
-              A {site.legalName} company
-            </p>
+            <p className="font-mono text-xs tracking-wide text-muted uppercase">A {site.legalName} company</p>
           </div>
         </div>
 
@@ -70,7 +68,9 @@ export function SiteFooter() {
           <p>
             © <CurrentYear /> {site.legalName}. All rights reserved.
           </p>
-          <p className="font-mono">Built by Jake in {site.city}, {site.region}</p>
+          <p className="font-mono">
+            Built by Jake in {site.city}, {site.region}
+          </p>
         </Container>
       </div>
     </footer>

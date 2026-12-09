@@ -18,14 +18,7 @@ import {
   slugify,
 } from "@/lib/validation";
 
-export type ProjectField =
-  | "title"
-  | "slug"
-  | "summary"
-  | "description"
-  | "tags"
-  | "liveUrl"
-  | "image";
+export type ProjectField = "title" | "slug" | "summary" | "description" | "tags" | "liveUrl" | "image";
 
 type ProjectFormState = FormState<ProjectField>;
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -38,10 +31,7 @@ const EXTENSIONS: Record<(typeof IMAGE_TYPES)[number], string> = {
 };
 
 /** Creates a project when no id is posted, otherwise updates it. */
-export async function saveProject(
-  _prev: ProjectFormState,
-  formData: FormData,
-): Promise<ProjectFormState> {
+export async function saveProject(_prev: ProjectFormState, formData: FormData): Promise<ProjectFormState> {
   await requireAdmin();
 
   const id = formData.get("id")?.toString() || null;
@@ -164,10 +154,7 @@ export async function setProjectFeatured(id: string, featured: boolean) {
   await updateProjectFlag(id, { featured });
 }
 
-async function updateProjectFlag(
-  id: string,
-  flag: { published: boolean } | { featured: boolean },
-) {
+async function updateProjectFlag(id: string, flag: { published: boolean } | { featured: boolean }) {
   await requireAdmin();
   assertId(id);
 

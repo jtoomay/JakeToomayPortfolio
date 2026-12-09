@@ -115,7 +115,11 @@ describe("saveProject validation", () => {
 
   it.each([
     ["an unsupported type", fakeFile("doc.pdf", "application/pdf"), "Use a PNG, JPEG, WebP or AVIF image."],
-    ["a file over 5 MB", fakeFile("huge.png", "image/png", 5 * 1024 * 1024 + 1), "Images must be 5 MB or smaller."],
+    [
+      "a file over 5 MB",
+      fakeFile("huge.png", "image/png", 5 * 1024 * 1024 + 1),
+      "Images must be 5 MB or smaller.",
+    ],
   ])("rejects %s", async (_label, image, message) => {
     expect(await save({ image })).toEqual({ status: "error", message, errors: { image: message } });
     expect(db.storage.size).toBe(0);

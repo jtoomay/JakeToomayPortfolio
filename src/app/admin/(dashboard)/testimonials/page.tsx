@@ -33,7 +33,9 @@ async function Testimonials() {
   return (
     <div className="space-y-6">
       <details className={cardClass} open={testimonials.length === 0}>
-        <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Add a testimonial</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
+          Add a testimonial
+        </summary>
         <div className="mt-4">
           {/* New testimonials are appended, so the last id changes after each add and the form remounts empty. */}
           <TestimonialForm key={testimonials.at(-1)?.id ?? "empty"} />

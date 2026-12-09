@@ -33,10 +33,7 @@ export function publicUser(user: UserRecord) {
 
 export function issueSession(
   user: UserRecord,
-  {
-    expiresIn = 3600,
-    claims = {},
-  }: { expiresIn?: number; claims?: Record<string, unknown> } = {},
+  { expiresIn = 3600, claims = {} }: { expiresIn?: number; claims?: Record<string, unknown> } = {},
 ): Session {
   const issuedAt = nowSeconds();
   const expiresAt = issuedAt + expiresIn;

@@ -44,7 +44,12 @@ export function ContactForm() {
   return (
     <div ref={containerRef} className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-8">
       {state.status === "success" ? (
-        <div ref={successRef} tabIndex={-1} role="status" className="flex flex-col items-start gap-4 py-6 outline-none">
+        <div
+          ref={successRef}
+          tabIndex={-1}
+          role="status"
+          className="flex flex-col items-start gap-4 py-6 outline-none"
+        >
           <span className="inline-flex size-12 -skew-x-8 items-center justify-center rounded-md bg-brand text-brand-foreground">
             <CheckIcon className="size-6 skew-x-8" />
           </span>
@@ -122,7 +127,11 @@ export function ContactForm() {
             </p>
           ) : null}
 
-          <button type="submit" disabled={isPending} className={buttonStyles({ size: "lg", className: "w-full sm:w-auto sm:self-start" })}>
+          <button
+            type="submit"
+            disabled={isPending}
+            className={buttonStyles({ size: "lg", className: "w-full sm:w-auto sm:self-start" })}
+          >
             {isPending ? "Sending…" : "Send message"}
             {isPending ? null : <ArrowRightIcon className="size-5" />}
           </button>

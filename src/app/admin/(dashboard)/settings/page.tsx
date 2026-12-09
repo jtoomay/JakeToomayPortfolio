@@ -30,20 +30,25 @@ function Settings() {
 
   return (
     <div className="space-y-4">
-      <Section title="Google Analytics" status={gaMeasurementId ? <Tag tone="accent">Configured</Tag> : <Tag>Not configured</Tag>}>
+      <Section
+        title="Google Analytics"
+        status={gaMeasurementId ? <Tag tone="accent">Configured</Tag> : <Tag>Not configured</Tag>}
+      >
         {gaMeasurementId ? (
           <p>
-            Tracking marketing pages with <code className="font-mono text-accent">{gaMeasurementId}</code>. Admin pages
-            are never tracked.
+            Tracking marketing pages with <code className="font-mono text-accent">{gaMeasurementId}</code>.
+            Admin pages are never tracked.
           </p>
         ) : (
           <p>No measurement ID is set, so no tracking script loads.</p>
         )}
         <ol className="list-decimal space-y-1 pl-5 text-muted">
-          <li>In Google Analytics, create a GA4 web data stream for {siteUrl} and copy its ID (G-XXXXXXXXXX).</li>
           <li>
-            Add <code className="font-mono text-text">NEXT_PUBLIC_GA_MEASUREMENT_ID</code> to the production environment
-            variables on your host. Leave it empty locally so QA traffic isn&apos;t counted.
+            In Google Analytics, create a GA4 web data stream for {siteUrl} and copy its ID (G-XXXXXXXXXX).
+          </li>
+          <li>
+            Add <code className="font-mono text-text">NEXT_PUBLIC_GA_MEASUREMENT_ID</code> to the production
+            environment variables on your host. Leave it empty locally so QA traffic isn&apos;t counted.
           </li>
           <li>Redeploy. The value is baked in at build time.</li>
         </ol>
@@ -66,7 +71,13 @@ function Settings() {
 
       <Section
         title="Supabase"
-        status={supabase ? <Tag tone={isLocal ? "arcade" : "accent"}>{isLocal ? "Local" : "Hosted"}</Tag> : <Tag>Missing</Tag>}
+        status={
+          supabase ? (
+            <Tag tone={isLocal ? "arcade" : "accent"}>{isLocal ? "Local" : "Hosted"}</Tag>
+          ) : (
+            <Tag>Missing</Tag>
+          )
+        }
       >
         {supabase ? (
           <dl className="space-y-2">

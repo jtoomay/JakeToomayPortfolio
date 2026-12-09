@@ -72,13 +72,9 @@ describe("renderContactNotification", () => {
   it("offers a one-click reply and a link to the message in the admin inbox", () => {
     const { html } = render();
 
-    expect(html).toContain(
-      'href="mailto:ada@example.com?subject=Re%3A%20Your%20web%20app%20inquiry"',
-    );
+    expect(html).toContain('href="mailto:ada@example.com?subject=Re%3A%20Your%20web%20app%20inquiry"');
     expect(html).toContain(">Reply to Ada</a>");
-    expect(html).toContain(
-      'href="https://toomay.dev/admin/inbox/6f1c2a52-8f4e-4d3a-9a51-2b7f0c1d9e11"',
-    );
+    expect(html).toContain('href="https://toomay.dev/admin/inbox/6f1c2a52-8f4e-4d3a-9a51-2b7f0c1d9e11"');
   });
 
   it("leaves out the budget row when none was chosen", () => {

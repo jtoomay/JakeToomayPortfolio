@@ -106,9 +106,27 @@ describe("testimonials", () => {
 
 describe("errors", () => {
   it.each([
-    ["countNewSubmissions", "head", "contact_submissions", () => countNewSubmissions(), "Failed to count submissions"],
-    ["listSubmissions", "get", "contact_submissions", () => listSubmissions("inbox"), "Failed to load submissions"],
-    ["getSubmission", "get", "contact_submissions", () => getSubmission(crypto.randomUUID()), "Failed to load submission"],
+    [
+      "countNewSubmissions",
+      "head",
+      "contact_submissions",
+      () => countNewSubmissions(),
+      "Failed to count submissions",
+    ],
+    [
+      "listSubmissions",
+      "get",
+      "contact_submissions",
+      () => listSubmissions("inbox"),
+      "Failed to load submissions",
+    ],
+    [
+      "getSubmission",
+      "get",
+      "contact_submissions",
+      () => getSubmission(crypto.randomUUID()),
+      "Failed to load submission",
+    ],
     ["listProjects", "get", "projects", () => listProjects(), "Failed to load projects"],
     ["getProject", "get", "projects", () => getProject(crypto.randomUUID()), "Failed to load project"],
     ["listTestimonials", "get", "testimonials", () => listTestimonials(), "Failed to load testimonials"],

@@ -7,13 +7,13 @@ Marketing site and admin dashboard for **Toomay Application Development** (a Too
 
 ## Stack
 
-| Piece | Choice |
-| --- | --- |
-| Framework | Next.js 16 (App Router, Cache Components, React Compiler), React 19, TypeScript |
-| Styling | Tailwind CSS v4, light/dark themes |
-| Data & auth | Supabase (Postgres, Auth, Storage) via `@supabase/ssr` |
-| Validation | zod |
-| Analytics | Google Analytics 4 via `@next/third-parties` (off until an ID is set) |
+| Piece       | Choice                                                                          |
+| ----------- | ------------------------------------------------------------------------------- |
+| Framework   | Next.js 16 (App Router, Cache Components, React Compiler), React 19, TypeScript |
+| Styling     | Tailwind CSS v4, light/dark themes                                              |
+| Data & auth | Supabase (Postgres, Auth, Storage) via `@supabase/ssr`                          |
+| Validation  | zod                                                                             |
+| Analytics   | Google Analytics 4 via `@next/third-parties` (off until an ID is set)           |
 
 ### How the pieces fit
 
@@ -36,13 +36,13 @@ cp .env.example .env.local
 
 Fill in `.env.local`:
 
-| Variable | Where it comes from |
-| --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | `API_URL` from `pnpm supabase status` (`http://127.0.0.1:55421`) |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `PUBLISHABLE_KEY` from `pnpm supabase status` |
-| `IP_HASH_SALT` | Any random string: `openssl rand -hex 32` |
-| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Leave empty locally |
+| Variable                               | Where it comes from                                              |
+| -------------------------------------- | ---------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | `API_URL` from `pnpm supabase status` (`http://127.0.0.1:55421`) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `PUBLISHABLE_KEY` from `pnpm supabase status`                    |
+| `IP_HASH_SALT`                         | Any random string: `openssl rand -hex 32`                        |
+| `NEXT_PUBLIC_SITE_URL`                 | `http://localhost:3000`                                          |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID`        | Leave empty locally                                              |
 
 Keep `.env.local` pointed at **local** Supabase. Production values live in Vercel, not in this file. (The full e2e suite always uses local Supabase regardless, so it can never write test data to production.)
 
@@ -56,14 +56,14 @@ pnpm dev                 # http://localhost:3000
 
 This project uses the **5542x** port range so it can run next to other local Supabase projects on the default ports.
 
-| Service | URL |
-| --- | --- |
-| Site | http://localhost:3000 |
-| Admin | http://localhost:3000/admin |
-| Supabase API | http://127.0.0.1:55421 |
-| Supabase Studio | http://127.0.0.1:55423 |
-| Mailpit (captured emails) | http://127.0.0.1:55424 |
-| Postgres | `postgresql://postgres:postgres@127.0.0.1:55422/postgres` |
+| Service                   | URL                                                       |
+| ------------------------- | --------------------------------------------------------- |
+| Site                      | http://localhost:3000                                     |
+| Admin                     | http://localhost:3000/admin                               |
+| Supabase API              | http://127.0.0.1:55421                                    |
+| Supabase Studio           | http://127.0.0.1:55423                                    |
+| Mailpit (captured emails) | http://127.0.0.1:55424                                    |
+| Postgres                  | `postgresql://postgres:postgres@127.0.0.1:55422/postgres` |
 
 ### Create your admin user
 
@@ -86,25 +86,25 @@ To give someone else admin access, create their user and run the insert with the
 
 ### Database scripts
 
-| Command | What it does |
-| --- | --- |
-| `pnpm db:start` | Start local Supabase |
-| `pnpm db:stop` | Stop it (data is kept) |
+| Command         | What it does                                                             |
+| --------------- | ------------------------------------------------------------------------ |
+| `pnpm db:start` | Start local Supabase                                                     |
+| `pnpm db:stop`  | Stop it (data is kept)                                                   |
 | `pnpm db:reset` | Recreate the database from `supabase/migrations` and `supabase/seed.sql` |
-| `pnpm db:types` | Regenerate `src/lib/supabase/database.types.ts` after a schema change |
+| `pnpm db:types` | Regenerate `src/lib/supabase/database.types.ts` after a schema change    |
 
 Schema changes go in a **new** migration file: `pnpm supabase migration new <name>`. Never edit a migration that has already been pushed to production.
 
 ## Testing
 
-| Command | What it runs | Needs Docker? |
-| --- | --- | --- |
-| `pnpm test` / `pnpm test:watch` | Vitest unit and component tests (MSW fakes Supabase) | No |
-| `pnpm test:coverage` | Unit tests with coverage thresholds | No |
-| `pnpm test:e2e:mocked` | Playwright against the MSW mock Supabase | No |
-| `pnpm test:e2e:full` | Playwright against local Supabase | Yes (`pnpm db:start`) |
-| `pnpm test:e2e` | Both browser suites | Yes |
-| `pnpm test:all` | Lint, types, unit coverage, then both browser suites | Yes |
+| Command                         | What it runs                                         | Needs Docker?         |
+| ------------------------------- | ---------------------------------------------------- | --------------------- |
+| `pnpm test` / `pnpm test:watch` | Vitest unit and component tests (MSW fakes Supabase) | No                    |
+| `pnpm test:coverage`            | Unit tests with coverage thresholds                  | No                    |
+| `pnpm test:e2e:mocked`          | Playwright against the MSW mock Supabase             | No                    |
+| `pnpm test:e2e:full`            | Playwright against local Supabase                    | Yes (`pnpm db:start`) |
+| `pnpm test:e2e`                 | Both browser suites                                  | Yes                   |
+| `pnpm test:all`                 | Lint, types, unit coverage, then both browser suites | Yes                   |
 
 ### Browser tests (Playwright)
 
@@ -140,11 +140,11 @@ No repository secrets are needed. When a browser job fails, the Playwright repor
 
 ## Environments & release
 
-| Environment | Branch | Runs on | Database |
-| --- | --- | --- | --- |
-| Feature work | `feature/*` | Your machine | Local Supabase |
-| **QA** | `develop` | Your machine (`pnpm dev`) | Local Supabase + `.env.local` |
-| **Prod** | `main` | Vercel | Hosted Supabase project |
+| Environment  | Branch      | Runs on                   | Database                      |
+| ------------ | ----------- | ------------------------- | ----------------------------- |
+| Feature work | `feature/*` | Your machine              | Local Supabase                |
+| **QA**       | `develop`   | Your machine (`pnpm dev`) | Local Supabase + `.env.local` |
+| **Prod**     | `main`      | Vercel                    | Hosted Supabase project       |
 
 **Flow:** branch from `develop` as `feature/<name>` → open a PR into `develop` → check it locally (QA) → open a PR from `develop` into `main` to release.
 
@@ -171,13 +171,13 @@ No repository secrets are needed. When a browser job fails, the Playwright repor
 4. **Create the admin user** in the hosted dashboard (Authentication → Add user), then run the `insert into public.admins …` SQL above in the hosted SQL Editor.
 5. **Set up Vercel** (Import the GitHub repo, or reuse an existing project): Framework preset **Next.js** with no build-command or output-directory overrides, production branch `main`. Set these environment variables for **Production**:
 
-   | Variable | Value |
-   | --- | --- |
-   | `NEXT_PUBLIC_SUPABASE_URL` | Project Settings → API → Project URL (`https://<ref>.supabase.co`) |
-   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Project Settings → API Keys → publishable key |
-   | `IP_HASH_SALT` | A new random value (`openssl rand -hex 32`). Don't reuse the local one. Mark it **Sensitive** and never prefix it with `NEXT_PUBLIC_`. Changing it later only resets contact-form rate limits. |
-   | `NEXT_PUBLIC_SITE_URL` | `https://toomay.dev` |
-   | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Your GA4 ID (`G-…`). **Production only.** |
+   | Variable                               | Value                                                                                                                                                                                          |
+   | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `NEXT_PUBLIC_SUPABASE_URL`             | Project Settings → API → Project URL (`https://<ref>.supabase.co`)                                                                                                                             |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Project Settings → API Keys → publishable key                                                                                                                                                  |
+   | `IP_HASH_SALT`                         | A new random value (`openssl rand -hex 32`). Don't reuse the local one. Mark it **Sensitive** and never prefix it with `NEXT_PUBLIC_`. Changing it later only resets contact-form rate limits. |
+   | `NEXT_PUBLIC_SITE_URL`                 | `https://toomay.dev`                                                                                                                                                                           |
+   | `NEXT_PUBLIC_GA_MEASUREMENT_ID`        | Your GA4 ID (`G-…`). **Production only.**                                                                                                                                                      |
 
 6. In Supabase → Authentication → URL Configuration, set the Site URL to `https://toomay.dev`.
 

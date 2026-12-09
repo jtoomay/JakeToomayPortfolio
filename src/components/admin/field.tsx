@@ -43,12 +43,7 @@ export function Checkbox({
 }) {
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-      <input
-        type="checkbox"
-        name={name}
-        defaultChecked={defaultChecked}
-        className="size-5 accent-brand"
-      />
+      <input type="checkbox" name={name} defaultChecked={defaultChecked} className="size-5 accent-brand" />
       {label}
     </label>
   );

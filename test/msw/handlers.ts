@@ -134,7 +134,10 @@ function matchesFilter(actual: unknown, operator: string, expected: string) {
     case "is":
       return serialize(actual) === expected;
     case "in":
-      return expected.replace(/^\(|\)$/g, "").split(",").includes(serialize(actual));
+      return expected
+        .replace(/^\(|\)$/g, "")
+        .split(",")
+        .includes(serialize(actual));
     case "gt":
       return compareValues(actual, expected) > 0;
     case "gte":
@@ -267,7 +270,11 @@ function constraintViolation(table: TableName, row: Row, others: Row[]) {
   }
   const failedCheck = spec.check?.(row);
   if (failedCheck) {
-    return pgError(400, "23514", `new row for relation "${table}" violates check constraint "${failedCheck}"`);
+    return pgError(
+      400,
+      "23514",
+      `new row for relation "${table}" violates check constraint "${failedCheck}"`,
+    );
   }
   return null;
 }
@@ -281,9 +288,7 @@ function visibleMatches(request: Request, table: TableName) {
 }
 
 /** Wraps a table handler with table lookup and filter-error handling. */
-function tableRoute(
-  resolve: (request: Request, table: TableName) => Promise<Response> | Response,
-) {
+function tableRoute(resolve: (request: Request, table: TableName) => Promise<Response> | Response) {
   return async ({ request, params }: { request: Request; params: Record<string, unknown> }) => {
     const table = tableFrom(params.table);
     if (!table) return unknownTable(params.table);
@@ -506,9 +511,7 @@ async function removeObjects(request: Request) {
   const { prefixes = [] } = (await request.json()) as { prefixes?: string[] };
 
   // Without the admin select policy, objects are invisible and nothing is removed.
-  const removed = isAdmin(role)
-    ? prefixes.filter((path) => db.storage.delete(storageKey(bucket, path)))
-    : [];
+  const removed = isAdmin(role) ? prefixes.filter((path) => db.storage.delete(storageKey(bucket, path))) : [];
   return HttpResponse.json(removed.map((name) => ({ name, bucket_id: bucket })));
 }
 

@@ -48,14 +48,7 @@ export const platforms = ["iOS", "Android", "Web", "Desktop", "Shopify"] as cons
 export const localBadge = `Locally owned · ${site.city}, ${site.region}`;
 
 export type ServiceIcon =
-  | "website"
-  | "mobile"
-  | "webapp"
-  | "desktop"
-  | "calendar"
-  | "ordering"
-  | "store"
-  | "integration";
+  "website" | "mobile" | "webapp" | "desktop" | "calendar" | "ordering" | "store" | "integration";
 
 export const services: readonly {
   icon: ServiceIcon;
@@ -267,13 +260,11 @@ export const faq = [
   },
   {
     question: "Do you handle hosting?",
-    answer:
-      `Yes. I set up hosting, your domain, and SSL as part of launch, in accounts that belong to you. On the ${CARE_PLAN_PRICE}/month Care Plan, hosting is included and you get same-day priority support if anything goes wrong. Without it, hosting costs are usually small and billed to you directly, with no markup from me.`,
+    answer: `Yes. I set up hosting, your domain, and SSL as part of launch, in accounts that belong to you. On the ${CARE_PLAN_PRICE}/month Care Plan, hosting is included and you get same-day priority support if anything goes wrong. Without it, hosting costs are usually small and billed to you directly, with no markup from me.`,
   },
   {
     question: "Can I make edits after launch?",
-    answer:
-      `Yes. ${supportPolicy.summary} Small monthly edits are included with the ${CARE_PLAN_PRICE}/month Care Plan. If you'd rather change text and photos yourself, I can build that in.`,
+    answer: `Yes. ${supportPolicy.summary} Small monthly edits are included with the ${CARE_PLAN_PRICE}/month Care Plan. If you'd rather change text and photos yourself, I can build that in.`,
   },
   {
     question: "Who owns the code?",

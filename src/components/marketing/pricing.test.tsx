@@ -31,7 +31,11 @@ describe("Pricing", () => {
       renderUi(<Pricing />);
       const list = screen.getByRole("list", { name: `${carePlan.name} includes` });
 
-      expect(within(list).getAllByRole("listitem").map((item) => item.textContent)).toEqual([...carePlan.includes]);
+      expect(
+        within(list)
+          .getAllByRole("listitem")
+          .map((item) => item.textContent),
+      ).toEqual([...carePlan.includes]);
     });
 
     it("links its CTA to the contact form", () => {

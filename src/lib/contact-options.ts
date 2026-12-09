@@ -25,9 +25,6 @@ export const BUDGET_RANGES = [
 export type ProjectType = (typeof PROJECT_TYPES)[number]["value"];
 export type BudgetRange = (typeof BUDGET_RANGES)[number]["value"];
 
-export function labelFor(
-  options: readonly { value: string; label: string }[],
-  value: string | null,
-) {
+export function labelFor(options: readonly { value: string; label: string }[], value: string | null) {
   return options.find((option) => option.value === value)?.label ?? value ?? "—";
 }

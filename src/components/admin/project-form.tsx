@@ -80,7 +80,12 @@ export function ProjectForm({ project }: { project?: AdminProject }) {
         />
       </Field>
 
-      <Field label="Tags" htmlFor="tags" hint="Comma separated, e.g. Web app, Booking, Stripe" error={errors.tags}>
+      <Field
+        label="Tags"
+        htmlFor="tags"
+        hint="Comma separated, e.g. Web app, Booking, Stripe"
+        error={errors.tags}
+      >
         <input
           id="tags"
           name="tags"
@@ -90,7 +95,12 @@ export function ProjectForm({ project }: { project?: AdminProject }) {
         />
       </Field>
 
-      <Field label="Live URL" htmlFor="liveUrl" hint="Optional link to the live site or app." error={errors.liveUrl}>
+      <Field
+        label="Live URL"
+        htmlFor="liveUrl"
+        hint="Optional link to the live site or app."
+        error={errors.liveUrl}
+      >
         <input
           id="liveUrl"
           name="liveUrl"
@@ -107,7 +117,11 @@ export function ProjectForm({ project }: { project?: AdminProject }) {
 
       <fieldset className="space-y-1">
         <legend className="sr-only">Visibility</legend>
-        <Checkbox name="published" label="Published (visible on the site)" defaultChecked={project?.published} />
+        <Checkbox
+          name="published"
+          label="Published (visible on the site)"
+          defaultChecked={project?.published}
+        />
         <Checkbox name="featured" label="Featured on the homepage" defaultChecked={project?.featured} />
       </fieldset>
 

@@ -41,22 +41,14 @@ export async function listSubmissions(filter: InboxFilter): Promise<Submission[]
 
 export async function getSubmission(id: string): Promise<Submission | null> {
   const supabase = await adminClient();
-  const { data, error } = await supabase
-    .from("contact_submissions")
-    .select("*")
-    .eq("id", id)
-    .maybeSingle();
+  const { data, error } = await supabase.from("contact_submissions").select("*").eq("id", id).maybeSingle();
   if (error) throw new Error(`Failed to load submission: ${error.message}`);
   return data ? toSubmission(data) : null;
 }
 
 export async function listProjects(): Promise<AdminProject[]> {
   const supabase = await adminClient();
-  const { data, error } = await supabase
-    .from("projects")
-    .select("*")
-    .order("sort_order")
-    .order("created_at");
+  const { data, error } = await supabase.from("projects").select("*").order("sort_order").order("created_at");
   if (error) throw new Error(`Failed to load projects: ${error.message}`);
   return data.map(toAdminProject);
 }

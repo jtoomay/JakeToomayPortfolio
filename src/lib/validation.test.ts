@@ -46,7 +46,11 @@ describe("idSchema", () => {
 
 describe("contactSchema", () => {
   it("accepts a complete submission and trims text", () => {
-    const parsed = contactSchema.parse({ ...validContact, name: "  Ada  ", message: "  Hello there friend  " });
+    const parsed = contactSchema.parse({
+      ...validContact,
+      name: "  Ada  ",
+      message: "  Hello there friend  ",
+    });
     expect(parsed).toMatchObject({ name: "Ada", message: "Hello there friend" });
   });
 
@@ -120,11 +124,7 @@ describe("projectSchema", () => {
     ["summary", { summary: "x".repeat(301) }, "Summary must be 300 characters or fewer."],
     ["liveUrl", { liveUrl: "ftp://bakery.example" }, "Enter a full URL starting with https://"],
     ["liveUrl", { liveUrl: "bakery.example" }, "Enter a full URL starting with https://"],
-    [
-      "tags",
-      { tags: Array.from({ length: 13 }, (_, i) => `tag${i}`).join(",") },
-      "Use 12 tags or fewer.",
-    ],
+    ["tags", { tags: Array.from({ length: 13 }, (_, i) => `tag${i}`).join(",") }, "Use 12 tags or fewer."],
   ])("rejects an invalid %s", (field, override, message) => {
     expect(errorsFor(projectSchema, { ...validProject, ...override })).toEqual({ [field]: message });
   });

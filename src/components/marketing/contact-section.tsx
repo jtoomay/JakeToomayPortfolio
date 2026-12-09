@@ -12,11 +12,19 @@ export function ContactSection() {
       aria-labelledby="contact-title"
       className="relative isolate overflow-hidden border-t border-border bg-surface-2/60 py-20 sm:py-24 lg:py-32"
     >
-      <div aria-hidden="true" className="bg-signal absolute inset-0 -z-10 text-brand/[0.05] dark:text-glow/[0.06]" />
+      <div
+        aria-hidden="true"
+        className="bg-signal absolute inset-0 -z-10 text-brand/[0.05] dark:text-glow/[0.06]"
+      />
 
       <Container className="grid gap-12 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
         <div>
-          <SectionHeading id="contact-title" label="// 06 Free consultation" title={contact.title} intro={contact.intro} />
+          <SectionHeading
+            id="contact-title"
+            label="// 06 Free consultation"
+            title={contact.title}
+            intro={contact.intro}
+          />
 
           <Reveal>
             <ul className="mt-8 flex flex-col gap-3">

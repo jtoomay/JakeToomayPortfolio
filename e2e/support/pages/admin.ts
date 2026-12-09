@@ -83,7 +83,9 @@ export class ProjectsAdminPage {
 
   /** The list card for a project, found by its (unique) title. */
   card(title: string): Locator {
-    return this.page.getByRole("article").filter({ has: this.page.getByRole("link", { name: title, exact: true }) });
+    return this.page
+      .getByRole("article")
+      .filter({ has: this.page.getByRole("link", { name: title, exact: true }) });
   }
 
   /** Titles in the order the admin list shows them, once the list has streamed in. */
@@ -100,7 +102,9 @@ export class ProjectsAdminPage {
 
   async create(project: NewProject) {
     await this.page.goto("/admin/projects/new");
-    const form = this.page.locator("form").filter({ has: this.page.getByRole("button", { name: "Create project" }) });
+    const form = this.page
+      .locator("form")
+      .filter({ has: this.page.getByRole("button", { name: "Create project" }) });
 
     await form.getByLabel("Title").fill(project.title);
     await form.getByLabel("Summary").fill(project.summary);
@@ -119,13 +123,20 @@ export class ProjectsAdminPage {
   }
 
   async moveUp(title: string) {
-    await this.card(title).getByRole("button", { name: `Move ${title} up` }).click();
+    await this.card(title)
+      .getByRole("button", { name: `Move ${title} up` })
+      .click();
   }
 
   async toggle(title: string, action: "Publish" | "Unpublish" | "Feature" | "Unfeature") {
     const card = this.card(title);
     await card.getByRole("button", { name: action, exact: true }).click();
-    const opposite = { Publish: "Unpublish", Unpublish: "Publish", Feature: "Unfeature", Unfeature: "Feature" }[action];
+    const opposite = {
+      Publish: "Unpublish",
+      Unpublish: "Publish",
+      Feature: "Unfeature",
+      Unfeature: "Feature",
+    }[action];
     await expect(card.getByRole("button", { name: opposite, exact: true })).toBeVisible();
   }
 

@@ -95,10 +95,7 @@ const server = createServer(async (req, res) => {
 
     const request = toFetchRequest(req, body);
     const response = await getResponse(handlers, request);
-    await send(
-      res,
-      response ?? json(404, { message: `No mock handler for ${method} ${pathname}` }),
-    );
+    await send(res, response ?? json(404, { message: `No mock handler for ${method} ${pathname}` }));
   } catch (error) {
     console.error("[mock-supabase]", error);
     await send(res, json(500, { message: error instanceof Error ? error.message : String(error) }));

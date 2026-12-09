@@ -26,7 +26,13 @@ test.describe("mobile drawer", () => {
     await expect(home.primaryNav).toBeHidden();
 
     await home.openDrawer();
-    await expect(home.drawer.getByRole("link")).toContainText(["Work", "Services", "Pricing", "Process", "FAQ"]);
+    await expect(home.drawer.getByRole("link")).toContainText([
+      "Work",
+      "Services",
+      "Pricing",
+      "Process",
+      "FAQ",
+    ]);
     await home.drawer.getByRole("button", { name: "Close menu" }).click();
     await expect(home.drawer).toBeHidden();
     await expect(home.openMenuButton).toHaveAttribute("aria-expanded", "false");
@@ -50,7 +56,13 @@ test.describe("desktop nav", () => {
 
   test("shows the links inline and hides the menu button", async ({ home }) => {
     await home.goto();
-    await expect(home.primaryNav.getByRole("link")).toHaveText(["Work", "Services", "Pricing", "Process", "FAQ"]);
+    await expect(home.primaryNav.getByRole("link")).toHaveText([
+      "Work",
+      "Services",
+      "Pricing",
+      "Process",
+      "FAQ",
+    ]);
     await expect(home.openMenuButton).toBeHidden();
   });
 });

@@ -25,7 +25,13 @@ const IDLE: FormState<TestimonialField> = { status: "idle" };
 const save = (fields: Parameters<typeof formData>[0] = {}) =>
   saveTestimonial(
     IDLE,
-    formData({ name: "Sam Baker", role: "Owner, Main Street Bakery", quote: "Orders doubled.", published: true, ...fields }),
+    formData({
+      name: "Sam Baker",
+      role: "Owner, Main Street Bakery",
+      quote: "Orders doubled.",
+      published: true,
+      ...fields,
+    }),
   );
 
 function addTestimonial(overrides: Parameters<typeof buildTestimonial>[0] = {}) {

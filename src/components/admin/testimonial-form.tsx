@@ -59,7 +59,11 @@ export function TestimonialForm({ testimonial }: { testimonial?: AdminTestimonia
         </Field>
       </div>
 
-      <Checkbox name="published" label="Published (visible on the site)" defaultChecked={testimonial?.published} />
+      <Checkbox
+        name="published"
+        label="Published (visible on the site)"
+        defaultChecked={testimonial?.published}
+      />
 
       <SubmitButton pending={isPending} className="w-full sm:w-auto">
         {isPending ? "Saving…" : testimonial ? "Save changes" : "Add testimonial"}

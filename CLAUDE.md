@@ -1,12 +1,15 @@
 @AGENTS.md
 
 ## Working rules
+
 - Avoid Bash commands unless strictly necessary. Prefer Read/Write/Edit. Use Bash only for package installs, dev servers, builds, and CLIs (supabase, git).
 - Mobile-first: write base styles for phones, then enhance with breakpoints. Every page must work at 375px.
 - Branching: `feature/*` → PR into `develop` (QA, run locally) → PR into `main` (Prod, hosted).
 
 ## Testing (required)
+
 The site must stay fully functional at all times, so tests are part of every change:
+
 - Every new feature or bug fix must add or update tests in the same change:
   - **Unit/component tests** (Vitest + Testing Library), co-located as `*.test.ts(x)` next to the source.
   - **Backend mocks** (MSW) in `test/msw/` — keep handlers and the fake DB in sync with `supabase/migrations/`.

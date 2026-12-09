@@ -22,10 +22,7 @@ const FAILURE: ContactState = {
   message: `Something went wrong sending your message. Please email ${site.email} instead.`,
 };
 
-export async function submitContact(
-  _prev: ContactState,
-  formData: FormData,
-): Promise<ContactState> {
+export async function submitContact(_prev: ContactState, formData: FormData): Promise<ContactState> {
   // Bots fill every field; pretend it worked so they don't retry.
   if (formData.get("website")) return SUCCESS;
 
@@ -55,9 +52,7 @@ export async function submitContact(
   const ipHash = await hashClientIp();
   const supabase = createPublicClient();
   if (!ipHash || !supabase) {
-    reportError(
-      new Error("Contact form is misconfigured: check Supabase env vars and IP_HASH_SALT."),
-    );
+    reportError(new Error("Contact form is misconfigured: check Supabase env vars and IP_HASH_SALT."));
     return FAILURE;
   }
 
@@ -85,9 +80,7 @@ export async function submitContact(
   // After the response, so the visitor isn't kept waiting and a mail outage can't
   // turn a saved message into an error.
   const receivedAt = new Date();
-  after(() =>
-    sendContactNotification({ id, name, email, projectType, budget, message, receivedAt }),
-  );
+  after(() => sendContactNotification({ id, name, email, projectType, budget, message, receivedAt }));
 
   return SUCCESS;
 }

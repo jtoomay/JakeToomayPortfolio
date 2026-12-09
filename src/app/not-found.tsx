@@ -8,7 +8,10 @@ import { contactHref } from "@/lib/site";
 export default function NotFound() {
   return (
     <div className="relative isolate flex flex-1 flex-col overflow-hidden">
-      <div aria-hidden="true" className="bg-signal absolute inset-0 -z-10 text-brand/[0.06] dark:text-glow/[0.08]" />
+      <div
+        aria-hidden="true"
+        className="bg-signal absolute inset-0 -z-10 text-brand/[0.06] dark:text-glow/[0.08]"
+      />
 
       <Container className="flex h-16 items-center justify-between lg:h-20">
         <Link href="/" aria-label="Home" className="rounded-sm">
@@ -19,7 +22,9 @@ export default function NotFound() {
 
       <main id="content" className="flex flex-1 items-center py-16">
         <Container>
-          <p className="font-mono text-sm tracking-wider text-accent uppercase">{"// Error 404 · Signal lost"}</p>
+          <p className="font-mono text-sm tracking-wider text-accent uppercase">
+            {"// Error 404 · Signal lost"}
+          </p>
           <h1 className="mt-4 font-display text-[clamp(5rem,22vw,12rem)] leading-[0.85] font-black tracking-tighter">
             404
           </h1>

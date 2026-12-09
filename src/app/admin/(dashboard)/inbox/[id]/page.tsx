@@ -55,7 +55,10 @@ async function SubmissionDetail({ params }: { params: Params }) {
 
       <dl className={`${cardClass} grid gap-4 sm:grid-cols-2`}>
         <Detail label="Email">
-          <a href={`mailto:${submission.email}`} className="break-all text-accent underline-offset-4 hover:underline">
+          <a
+            href={`mailto:${submission.email}`}
+            className="break-all text-accent underline-offset-4 hover:underline"
+          >
             {submission.email}
           </a>
         </Detail>

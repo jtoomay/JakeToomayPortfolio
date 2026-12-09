@@ -49,7 +49,9 @@ test("no email is sent for a message the server rejects", async ({ contactForm }
   expect(JSON.stringify(await mockBackend.emails())).not.toContain(message);
 });
 
-test("server-side validation errors are shown on the fields and keep what was typed", async ({ contactForm }) => {
+test("server-side validation errors are shown on the fields and keep what was typed", async ({
+  contactForm,
+}) => {
   await contactForm.open();
   // Passes the browser's `required` checks but not the server's rules.
   await contactForm.fill(validContact({ name: "   ", message: "Too short" }));

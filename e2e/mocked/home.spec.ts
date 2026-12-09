@@ -6,7 +6,9 @@ import { HOME_SECTIONS, SELECTED_WORK_HEADING, TESTIMONIALS_HEADING } from "../s
 test("every homepage section renders", async ({ home }) => {
   await home.goto();
 
-  await expect(home.heroHeading).toHaveText(/Your business deserves software that\s+works as hard as you do\./);
+  await expect(home.heroHeading).toHaveText(
+    /Your business deserves software that\s+works as hard as you do\./,
+  );
   await expect(home.page.getByText("Overland Park, KS · Serving the Kansas City metro")).toBeVisible();
   for (const heading of Object.values(HOME_SECTIONS)) {
     await expect(home.section(heading), heading).toBeAttached();
@@ -19,7 +21,9 @@ test("every homepage section renders", async ({ home }) => {
   await expect(carePlan.getByText("Hosting included")).toBeVisible();
 
   // Database-backed: the seed has one featured project and no published testimonials.
-  await expect(home.section(SELECTED_WORK_HEADING).getByRole("link", { name: SEED_PROJECT.title })).toBeVisible();
+  await expect(
+    home.section(SELECTED_WORK_HEADING).getByRole("link", { name: SEED_PROJECT.title }),
+  ).toBeVisible();
   await expect(home.section(TESTIMONIALS_HEADING)).toHaveCount(0);
 });
 
@@ -38,7 +42,10 @@ test("pages don't scroll sideways on a 375px phone", async ({ home, page }) => {
   }
 });
 
-test("the site defaults to dark, and the toggle switches theme and browser bar color", async ({ home, page }) => {
+test("the site defaults to dark, and the toggle switches theme and browser bar color", async ({
+  home,
+  page,
+}) => {
   const html = page.locator("html");
   const themeColor = page.locator('meta[name="theme-color"]');
 
@@ -96,7 +103,12 @@ test.describe("when the database is unreachable", () => {
     await mockBackend.setOutage(false);
   });
 
-  test("the homepage and /work still render, without the database sections", async ({ page, context, home, work }) => {
+  test("the homepage and /work still render, without the database sections", async ({
+    page,
+    context,
+    home,
+    work,
+  }) => {
     // Draft mode renders from the (now failing) mock DB instead of the prerendered cache.
     await enableDraftMode(context);
     await mockBackend.setOutage(true);

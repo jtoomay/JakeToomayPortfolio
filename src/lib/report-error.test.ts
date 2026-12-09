@@ -11,7 +11,12 @@ describe("toError", () => {
   });
 
   it("turns a Supabase error object into a readable Error", () => {
-    const supabaseError = { message: "relation missing", code: "42P01", details: "projects", hint: "run migrations" };
+    const supabaseError = {
+      message: "relation missing",
+      code: "42P01",
+      details: "projects",
+      hint: "run migrations",
+    };
     const error = toError(supabaseError);
 
     expect(error).toBeInstanceOf(Error);
@@ -20,7 +25,9 @@ describe("toError", () => {
   });
 
   it("skips empty fields", () => {
-    expect(toError({ message: "fetch failed", code: "", details: null, hint: null }).message).toBe("fetch failed");
+    expect(toError({ message: "fetch failed", code: "", details: null, hint: null }).message).toBe(
+      "fetch failed",
+    );
   });
 
   it("names objects without a message", () => {
@@ -47,7 +54,10 @@ describe("reportError", () => {
   it("never logs a Supabase error as an empty object", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    reportError({ message: "TypeError: fetch failed", details: "", hint: "", code: "" }, { message: "Failed to load projects" });
+    reportError(
+      { message: "TypeError: fetch failed", details: "", hint: "", code: "" },
+      { message: "Failed to load projects" },
+    );
 
     expect(log).toHaveBeenCalledWith("Failed to load projects: TypeError: fetch failed", expect.any(Error));
   });

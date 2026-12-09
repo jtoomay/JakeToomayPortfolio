@@ -28,7 +28,10 @@ export function Faq() {
             intro={
               <>
                 Don&apos;t see yours? Email{" "}
-                <a href={`mailto:${site.email}`} className="font-medium text-accent underline-offset-4 hover:underline">
+                <a
+                  href={`mailto:${site.email}`}
+                  className="font-medium text-accent underline-offset-4 hover:underline"
+                >
                   {site.email}
                 </a>{" "}
                 and I&apos;ll answer it directly.
