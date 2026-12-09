@@ -11,7 +11,10 @@ export class WorkPage {
 
   constructor(readonly page: Page) {
     this.projectTitles = page.getByRole("main").getByRole("heading", { level: 3 });
-    this.emptyState = page.getByText(WORK_EMPTY);
+    // Scoped to <main> like the titles: while /work streams in, React parks the resolved
+    // Suspense content in a hidden <div> at the end of <body> before moving it into place,
+    // so a page-wide match can briefly find the message twice (strict-mode violation).
+    this.emptyState = page.getByRole("main").getByText(WORK_EMPTY);
     this.notFoundHeading = page.getByRole("heading", { name: "404" });
   }
 
