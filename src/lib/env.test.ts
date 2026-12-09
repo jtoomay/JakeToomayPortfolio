@@ -38,6 +38,38 @@ describe("requireSupabaseConfig", () => {
   });
 });
 
+describe("getResendConfig", () => {
+  it("is null (notifications off) until RESEND_API_KEY is set", async () => {
+    const { getResendConfig } = await loadEnv({ RESEND_API_KEY: "" });
+    expect(getResendConfig()).toBeNull();
+  });
+
+  it("defaults to Resend's test sender and Jake's address", async () => {
+    const { getResendConfig } = await loadEnv({ RESEND_API_KEY: "re_live" });
+    expect(getResendConfig()).toEqual({
+      apiKey: "re_live",
+      from: "Toomay Contact <onboarding@resend.dev>",
+      to: "jake@toomay.dev",
+      baseUrl: undefined,
+    });
+  });
+
+  it("uses the configured sender, recipient and base URL", async () => {
+    const { getResendConfig } = await loadEnv({
+      RESEND_API_KEY: "re_live",
+      CONTACT_NOTIFY_FROM: "Toomay Contact <contact@toomay.dev>",
+      CONTACT_NOTIFY_TO: "leads@toomay.dev",
+      RESEND_BASE_URL: "http://127.0.0.1:54999/resend",
+    });
+    expect(getResendConfig()).toEqual({
+      apiKey: "re_live",
+      from: "Toomay Contact <contact@toomay.dev>",
+      to: "leads@toomay.dev",
+      baseUrl: "http://127.0.0.1:54999/resend",
+    });
+  });
+});
+
 describe("siteUrl", () => {
   it("strips trailing slashes", async () => {
     const { siteUrl } = await loadEnv({ NEXT_PUBLIC_SITE_URL: "https://staging.toomay.dev//" });

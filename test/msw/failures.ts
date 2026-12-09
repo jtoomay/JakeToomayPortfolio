@@ -3,6 +3,7 @@
  * They're prepended with `server.use()` and cleared after each test by test/setup.ts.
  */
 import { http, HttpResponse } from "msw";
+import { RESEND_EMAILS } from "./handlers";
 import { server } from "./server";
 
 type Method = "get" | "head" | "post" | "patch" | "delete";
@@ -18,6 +19,16 @@ export function failTable(method: Method, table: string, message = `${table} ${m
 
 export function failRpc(fn: string, message = `${fn} failed`) {
   server.use(http.post(`*/rest/v1/rpc/${fn}`, () => databaseError(message)));
+  return message;
+}
+
+/** Makes the fake Resend API reject every email, like an outage or a revoked key. */
+export function failResend(message = "Resend is unavailable") {
+  server.use(
+    http.post(RESEND_EMAILS, () =>
+      HttpResponse.json({ statusCode: 500, name: "application_error", message }, { status: 500 }),
+    ),
+  );
   return message;
 }
 

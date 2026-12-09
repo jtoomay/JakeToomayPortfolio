@@ -4,7 +4,9 @@
  * Runs on plain Node (native type stripping), so this file and everything it imports
  * use erasable TypeScript only and relative imports with explicit `.ts` extensions.
  *
- * Every request is resolved by the same MSW handlers the unit tests use. Test-only
+ * Every request is resolved by the same MSW handlers the unit tests use, including the
+ * fake Resend API (the mocked build sets RESEND_BASE_URL=<this server>/resend, so
+ * contact-form emails land in the `emails` list of the /__db snapshot). Test-only
  * control endpoints:
  *   GET  /__health   → 200 {"ok":true}
  *   POST /__reset    → reseed; optional JSON body {"empty": true} for no rows at all

@@ -65,6 +65,26 @@ export const nextCache = {
   cacheLife: vi.fn(),
 };
 
+/* -------------------------------- next/server ------------------------------ */
+
+type AfterTask = Promise<unknown> | (() => unknown);
+const afterTasks: AfterTask[] = [];
+
+/** `after()` only queues work, like Next does until the response is sent. */
+export const nextServer = {
+  after: vi.fn((task: AfterTask) => {
+    afterTasks.push(task);
+  }),
+};
+
+/** Runs everything queued with `after()`, as Next does once the response has been sent. */
+export async function runAfterTasks() {
+  while (afterTasks.length > 0) {
+    const task = afterTasks.shift() as AfterTask;
+    await (typeof task === "function" ? task() : task);
+  }
+}
+
 /* ----------------------------- next/navigation ----------------------------- */
 
 const router = {
@@ -120,4 +140,5 @@ export function resetNextMocks() {
   request.cookies = new Map();
   request.cookiesWritable = true;
   request.searchParams = new URLSearchParams();
+  afterTasks.length = 0;
 }

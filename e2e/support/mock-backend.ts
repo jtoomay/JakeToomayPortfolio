@@ -37,7 +37,27 @@ export const mockBackend = {
     if (!response.ok) throw new Error(`GET /__db failed (${response.status})`);
     return response.json();
   },
+
+  /** Emails the app sent through the fake Resend API (RESEND_BASE_URL points at the mock server). */
+  async emails(): Promise<MockEmail[]> {
+    const { emails } = (await this.snapshot()) as { emails: MockEmail[] };
+    return emails;
+  },
 };
+
+/** The JSON body the Resend SDK posted (snake_case, as on the wire). */
+export type MockEmail = {
+  from: string;
+  to: string[];
+  reply_to?: string;
+  subject: string;
+  html: string;
+  text: string;
+};
+
+/** Where the mocked build sends email: the mock server, under /resend. */
+export const MOCK_RESEND_BASE_URL = `${MOCKED.supabaseUrl}/resend`;
+export const MOCK_NOTIFY_TO = "jake@example.test";
 
 /**
  * Public pages read the database through 'use cache', so the build bakes the seed data into the

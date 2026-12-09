@@ -13,7 +13,11 @@ import { FULL } from "./env";
  * (require-supabase.mts) then stops the run with a clear message before the build starts.
  */
 export function localSupabaseEnv(): Record<string, string> {
-  const env: Record<string, string> = { NEXT_PUBLIC_SUPABASE_URL: FULL.supabaseUrl };
+  const env: Record<string, string> = {
+    NEXT_PUBLIC_SUPABASE_URL: FULL.supabaseUrl,
+    // An empty key turns contact emails off, so a real key in .env.local never sends mail from e2e.
+    RESEND_API_KEY: "",
+  };
 
   const fromEnv = process.env.E2E_SUPABASE_PUBLISHABLE_KEY;
   if (fromEnv) return { ...env, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: fromEnv };

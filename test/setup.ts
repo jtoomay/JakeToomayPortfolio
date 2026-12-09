@@ -8,6 +8,11 @@ import { server } from "./msw/server";
 vi.mock("next/headers", async () => (await import("./mocks/next")).nextHeaders);
 vi.mock("next/cache", async () => (await import("./mocks/next")).nextCache);
 vi.mock("next/navigation", async () => (await import("./mocks/next")).nextNavigation);
+// Only `after()` is replaced; NextResponse and friends stay real for src/proxy.ts.
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  ...(await import("./mocks/next")).nextServer,
+}));
 
 const isBrowserEnvironment = typeof window !== "undefined";
 

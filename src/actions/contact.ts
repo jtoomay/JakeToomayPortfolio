@@ -2,6 +2,8 @@
 
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
+import { after } from "next/server";
+import { sendContactNotification } from "@/lib/email/send-contact-notification";
 import { reportError } from "@/lib/report-error";
 import { site } from "@/lib/site";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -60,7 +62,7 @@ export async function submitContact(
   }
 
   const { name, email, projectType, budget, message } = parsed.data;
-  const { error } = await supabase.rpc("submit_contact", {
+  const { data: id, error } = await supabase.rpc("submit_contact", {
     p_name: name,
     p_email: email,
     p_project_type: projectType,
@@ -79,6 +81,13 @@ export async function submitContact(
     reportError(error, { message: "submit_contact failed" });
     return FAILURE;
   }
+
+  // After the response, so the visitor isn't kept waiting and a mail outage can't
+  // turn a saved message into an error.
+  const receivedAt = new Date();
+  after(() =>
+    sendContactNotification({ id, name, email, projectType, budget, message, receivedAt }),
+  );
 
   return SUCCESS;
 }

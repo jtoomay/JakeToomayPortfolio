@@ -523,6 +523,37 @@ function publicObject(request: Request) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Resend (contact-form notifications)                                        */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * `POST /emails`. Matched on path like the Supabase routes, so it serves both
+ * https://api.resend.com (unit tests) and RESEND_BASE_URL=<mock server>/resend (e2e).
+ */
+export const RESEND_EMAILS = "*/emails";
+
+function resendError(status: number, name: string, message: string) {
+  return HttpResponse.json({ statusCode: status, name, message }, { status });
+}
+
+async function sendEmail(request: Request) {
+  if (!request.headers.get("authorization")?.startsWith("Bearer re_")) {
+    return resendError(401, "validation_error", "API key is invalid");
+  }
+
+  const body = (await request.json()) as Record<string, unknown>;
+  const missing = ["from", "to", "subject"].find((field) => !body[field]);
+  if (missing) return resendError(422, "missing_required_field", `Missing \`${missing}\` field.`);
+  if (!body.html && !body.text) {
+    return resendError(422, "missing_required_field", "Missing `html` or `text` field.");
+  }
+
+  const email = { ...body, id: crypto.randomUUID(), created_at: new Date().toISOString() };
+  db.emails.push(email as (typeof db.emails)[number]);
+  return HttpResponse.json({ id: email.id });
+}
+
+/* -------------------------------------------------------------------------- */
 /* Handlers                                                                   */
 /* -------------------------------------------------------------------------- */
 
@@ -558,4 +589,6 @@ export const handlers = [
   http.get(`${STORAGE}/object/public/*`, ({ request }) => publicObject(request)),
   http.post(`${STORAGE}/object/*`, ({ request }) => uploadObject(request)),
   http.delete(`${STORAGE}/object/:bucket`, ({ request }) => removeObjects(request)),
+
+  http.post(RESEND_EMAILS, ({ request }) => sendEmail(request)),
 ];

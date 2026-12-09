@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { createHash } from "node:crypto";
 import { formData } from "@test/form-data";
-import { setRequestHeaders } from "@test/mocks/next";
+import { runAfterTasks, setRequestHeaders } from "@test/mocks/next";
 import { db } from "@test/msw/db";
-import { failRpc } from "@test/msw/failures";
+import { failResend, failRpc } from "@test/msw/failures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { reportError } from "@/lib/report-error";
 import type { ContactState } from "@/lib/types";
@@ -150,6 +150,63 @@ describe("rate limiting", () => {
     setRequestHeaders({ "x-forwarded-for": "198.51.100.9" });
 
     expect(await submit()).toEqual(SUCCESS);
+  });
+});
+
+describe("email notification", () => {
+  it("emails Jake after the response is sent, linking to the saved message", async () => {
+    expect(await submit()).toEqual(SUCCESS);
+    // Queued with after(), not sent while the visitor waits.
+    expect(db.emails).toHaveLength(0);
+
+    await runAfterTasks();
+
+    const [row] = db.contact_submissions;
+    expect(db.emails).toEqual([
+      expect.objectContaining({
+        to: ["jake@toomay.dev"],
+        reply_to: "ada@example.com",
+        subject: "New inquiry from Ada Lovelace: Web app",
+        html: expect.stringContaining(`/admin/inbox/${row.id}`),
+      }),
+    ]);
+  });
+
+  it.each([
+    ["a honeypot submission", { website: "https://spam.example" }],
+    ["a form sent too quickly", { startedAt: String(Date.now() - 1_000) }],
+    ["an invalid form", { email: "nope" }],
+  ])("is not sent for %s", async (_label, overrides) => {
+    await submit(overrides);
+    await runAfterTasks();
+    expect(db.emails).toHaveLength(0);
+  });
+
+  it("is not sent when the visitor is rate limited", async () => {
+    for (let i = 0; i < 4; i++) await submit();
+    await runAfterTasks();
+    expect(db.emails).toHaveLength(3);
+  });
+
+  it("is not sent when saving fails", async () => {
+    failRpc("submit_contact");
+    await submit();
+    await runAfterTasks();
+    expect(db.emails).toHaveLength(0);
+  });
+
+  it("still thanks the visitor when the email can't be sent", async () => {
+    const message = failResend();
+
+    expect(await submit()).toEqual(SUCCESS);
+    await runAfterTasks();
+
+    expect(db.contact_submissions).toHaveLength(1);
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ message }),
+      expect.objectContaining({ message: "Contact notification email failed" }),
+      { level: "warn" },
+    );
   });
 });
 

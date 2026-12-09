@@ -25,6 +25,11 @@ export default defineConfig({
       NEXT_PUBLIC_SITE_URL: "https://toomay.dev",
       NEXT_PUBLIC_GA_MEASUREMENT_ID: "",
       IP_HASH_SALT: "test-salt",
+      // Emails go to https://api.resend.com, answered by the MSW Resend fake.
+      RESEND_API_KEY: "re_test",
+      RESEND_BASE_URL: "",
+      CONTACT_NOTIFY_FROM: "",
+      CONTACT_NOTIFY_TO: "",
     },
     // Each test starts from the original mock implementations and env.
     mockReset: true,

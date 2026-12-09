@@ -1,6 +1,7 @@
 import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
 import { ADMIN_STORAGE_STATE, FULL, MOCKED } from "./e2e/support/env";
 import { localSupabaseEnv } from "./e2e/support/local-supabase";
+import { MOCK_NOTIFY_TO, MOCK_RESEND_BASE_URL } from "./e2e/support/mock-backend";
 
 /**
  * Two flavours of browser test, each in a desktop and a Pixel 7 viewport:
@@ -79,6 +80,11 @@ if (suites.has("mocked")) {
       IP_HASH_SALT: "e2e-salt",
       NEXT_PUBLIC_SITE_URL: MOCKED.baseURL,
       NEXT_PUBLIC_GA_MEASUREMENT_ID: "",
+      // Contact emails go to the mock server's fake Resend API, never the real one.
+      RESEND_API_KEY: "re_e2e",
+      RESEND_BASE_URL: MOCK_RESEND_BASE_URL,
+      CONTACT_NOTIFY_TO: MOCK_NOTIFY_TO,
+      CONTACT_NOTIFY_FROM: "Toomay Contact <contact@example.test>",
     }),
   );
 }
