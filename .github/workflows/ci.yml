@@ -29,6 +29,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
       - run: pnpm lint
       # next-env.d.ts and the route types (LayoutProps, PageProps…) are generated, not committed.
       - run: pnpm exec next typegen && pnpm exec tsc --noEmit

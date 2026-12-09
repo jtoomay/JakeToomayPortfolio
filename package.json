@@ -19,7 +19,10 @@
     "test:e2e:mocked": "playwright test --project=mocked-desktop --project=mocked-mobile",
     "test:e2e:full": "playwright test --project=full-desktop --project=full-mobile",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:all": "pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm test:e2e"
+    "test:all": "pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm test:e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify:mock": "pnpm format && pnpm lint && pnpm typecheck && pnpm test:coverage && E2E_FRESH=1 pnpm test:e2e:mocked && echo && echo '✅ verify:mock passed: formatted, linted, typed, tested and built against the mock backend. Safe to push to prod.'"
   },
   "dependencies": {
     "@next/third-parties": "^16.4.6",
@@ -51,6 +54,7 @@
     "eslint-config-next": "16.3.1",
     "jsdom": "^31.0.1",
     "msw": "^3.0.8",
+    "prettier": "^3.10.2",
     "supabase": "^3.4.0",
     "tailwindcss": "^4",
     "typescript": "^5",

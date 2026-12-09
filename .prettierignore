@@ -1,0 +1,16 @@
+# Prettier also skips everything in .gitignore (build output, coverage, reports, .env files).
+
+# Lockfile and generated code.
+pnpm-lock.yaml
+src/lib/supabase/database.types.ts
+next-env.d.ts
+
+# Written and re-added by `next dev`.
+AGENTS.md
+
+# SQL migrations and Supabase CLI config.
+supabase/
+
+# Per-flavour e2e builds and Claude Code worktrees (separate checkouts).
+.next-e2e-*/
+.claude/

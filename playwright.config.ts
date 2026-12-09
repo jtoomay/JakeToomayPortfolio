@@ -19,6 +19,12 @@ type Suite = "mocked" | "full";
 
 const isCI = Boolean(process.env.CI);
 
+/**
+ * Reuse servers already running on the e2e ports, except in CI and under `pnpm verify:mock`
+ * (E2E_FRESH=1), where a leftover server from an older build would test stale code.
+ */
+const reuseExistingServer = !isCI && !process.env.E2E_FRESH;
+
 /** Which suites the CLI asked for, from `--project` flags (no flags means every project). */
 function selectedSuites(argv: string[]): Set<Suite> {
   const override = process.env.E2E_SUITE;
@@ -51,7 +57,7 @@ function nextServer(port: number, env: Record<string, string>) {
     env,
     // A production build takes a minute or two; CI runners can be slower.
     timeout: 6 * 60_000,
-    reuseExistingServer: !isCI,
+    reuseExistingServer,
     stdout: "ignore" as const,
     stderr: "pipe" as const,
   };
@@ -67,7 +73,7 @@ if (suites.has("mocked")) {
       url: `${MOCKED.supabaseUrl}/__health`,
       env: { MOCK_SUPABASE_PORT: String(MOCKED.supabasePort) },
       timeout: 60_000,
-      reuseExistingServer: !isCI,
+      reuseExistingServer,
       stdout: "ignore",
       stderr: "pipe",
     },
